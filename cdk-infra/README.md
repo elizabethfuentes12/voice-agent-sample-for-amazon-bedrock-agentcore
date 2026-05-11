@@ -2,13 +2,13 @@
 
 This directory contains the AWS CDK infrastructure for the Practice Speaking application using Amazon Nova Sonic, Amazon Bedrock AgentCore Runtime, and Amazon Bedrock Knowledge Base with S3 Vectors.
 
-![Architecture](../docs/architecture.drawio)
+## Architecture
 
-**View the diagram**: Open `../docs/architecture.drawio` in [draw.io](https://app.diagrams.net/) or VS Code with the draw.io extension.
+![Architecture](../docs/imgs/architecture.png)
 
 ---
 
-## Architecture
+## Components
 
 The infrastructure is organized into modular constructs following AWS CDK best practices:
 

@@ -19,38 +19,7 @@ This application provides a personalized English tutor that remembers your progr
 
 ## Architecture
 
-### Serverless Architecture with AgentCore
-
-```
-┌─────────────┐
-│ React       │  WebSocket
-│ Frontend    │──────────────┐
-└─────────────┘              │
-                             ▼
-                     ┌───────────────┐
-                     │ API Gateway   │
-                     │ WebSocket API │
-                     └───────┬───────┘
-                             │
-                             ▼
-                     ┌───────────────┐
-                     │ Lambda        │
-                     │ S2S Handler   │◄──── DynamoDB Sessions
-                     └───────┬───────┘
-                             │
-                 ┌───────────┼───────────┐
-                 │           │           │
-                 ▼           ▼           ▼
-         ┌───────────┐ ┌─────────┐ ┌──────────┐
-         │ Nova      │ │AgentCore│ │Knowledge │
-         │ Sonic S2S │ │ Runtime │ │   Base   │
-         └───────────┘ └────┬────┘ └──────────┘
-                            │
-                       ┌────┴────┐
-                       │AgentCore│
-                       │ Memory  │
-                       └─────────┘
-```
+![Architecture Diagram](./docs/imgs/architecture.png)
 
 ## Repository Structure
 
