@@ -1,0 +1,202 @@
+{
+  "/PracticeSpeaking-LambdaStreaming-dev": [
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "Kernel._Kernel_create (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:61273)",
+        "Kernel.create (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:52004)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...App.synth in aws-cdk-lib...",
+        "/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:543 (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:69992)",
+        "Kernel.invoke (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...App.synth in aws-cdk-lib...",
+        "/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:543 (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:69992)",
+        "Kernel.invoke (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/S2sHandler/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S2sHandler792029DF"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "Kernel._Kernel_create (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:61273)",
+        "Kernel.create (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:52004)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/S2sHandler/invoke-function-url": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S2sHandlerinvokefunctionurl302AF454"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addFunctionUrl in aws-cdk-lib...",
+        "/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:543 (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:69992)",
+        "Kernel.invoke (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/S2sHandler/invoke-function": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S2sHandlerinvokefunction3F14B36C"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addFunctionUrl in aws-cdk-lib...",
+        "/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:543 (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:69992)",
+        "Kernel.invoke (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/FunctionUrlParameter/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionUrlParameterD0626E68"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new StringParameter2 in aws-cdk-lib...",
+        "Kernel._Kernel_create (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:61273)",
+        "Kernel.create (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:52004)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/CDKMetadata/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CDKMetadata"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...App.synth in aws-cdk-lib...",
+        "/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:543 (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:69992)",
+        "Kernel.invoke (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/S2sHandler/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S2sHandlerServiceRole3A539563"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "Kernel._Kernel_create (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:61273)",
+        "Kernel.create (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:52004)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/S2sHandler/FunctionUrl/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S2sHandlerFunctionUrlA1AA2C31"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addFunctionUrl in aws-cdk-lib...",
+        "/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:543 (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:69992)",
+        "Kernel.invoke (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/PracticeSpeaking-LambdaStreaming-dev/S2sHandler/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S2sHandlerServiceRoleDefaultPolicy9F9DC71B"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addToRolePolicy in aws-cdk-lib...",
+        "/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:543 (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:69992)",
+        "Kernel.invoke (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:212888)",
+        "KernelHost.run (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/private/var/folders/rz/wshjgxys7bg8vp5qg9kfmtqw0000gq/T/tmpuq3iaskw/lib/program.js:1:211987)",
+        "...node internals..."
+      ]
+    }
+  ]
+}

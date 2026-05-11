@@ -1,0 +1,4 @@
+# AWS CDK Python dependencies
+# Always check latest: pip index versions aws-cdk-lib
+aws-cdk-lib==2.253.1
+constructs>=10.0.0
