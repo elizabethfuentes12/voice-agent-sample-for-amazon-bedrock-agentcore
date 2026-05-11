@@ -341,3 +341,46 @@ If you discover a potential security issue in this project, notify AWS/Amazon Se
 ## License
 
 This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file for details.
+
+---
+
+## Security Best Practices
+
+### CORS Configuration
+
+**⚠️ Current Configuration (Development Only):**
+```python
+allowed_origins=["*"]  # Allows ANY website to call your API
+```
+
+**✅ Production Configuration:**
+
+When deploying Stack 04 (Frontend), restrict CORS to your CloudFront domain:
+
+```python
+# In app.py
+lambda_stack = LambdaStreamingStack(
+    app,
+    "PracticeSpeaking-LambdaWebSocket-prod",
+    allowed_origins=[
+        "https://your-cloudfront-domain.cloudfront.net",
+        "https://your-custom-domain.com",  # Optional custom domain
+    ],
+)
+```
+
+### Why This Matters
+
+| Risk | Impact |
+|------|--------|
+| **Cost Abuse** | Anyone can consume your Bedrock/Lambda credits |
+| **CSRF Attacks** | Malicious sites can make requests on behalf of users |
+| **Data Theft** | Attackers can embed your endpoint in phishing sites |
+
+**Rule of thumb:** `allowed_origins=["*"]` is acceptable ONLY for:
+- Local development
+- Public demos where cost doesn't matter
+- POCs with no sensitive data
+
+For production apps, **always restrict to your frontend domain**.
+

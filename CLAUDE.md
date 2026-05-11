@@ -38,18 +38,30 @@
 - ✅ Memory persists after ~2 min indexing delay
 - ✅ Agent remembers student name and preferences
 
-### 🚧 Ready to Deploy
+### 🚧 Ready to Deploy (PRODUCTION-READY SECURITY)
 
-**Stack 03 (Lambda Response Streaming):**
-- Code ready in `cdk-infra/03-lambda-websocket-stack/`
-- Uses Lambda Function URL with `RESPONSE_STREAM` mode
-- Integrates `s2s_session_manager.py` from workshop
-- Invokes AgentCore on Nova Sonic `textOutput` events
+**Stack 03 (Lambda + Cognito):**
+- ✅ Cognito User Pool + Identity Pool for authentication
+- ✅ IAM authentication on Lambda Function URL (AWS Signature V4)
+- ✅ CORS restricted to specific domains (no wildcards)
+- ✅ Strong password policy enforced
+- ✅ Lambda Function URL with Response Streaming
 
 **To Deploy:**
 ```bash
-cd cdk-infra/03-lambda-websocket-stack
+# Run security validation first
+cd cdk-infra
+./scripts/security-check.sh
+
+# Set allowed origins (REQUIRED)
+export ALLOWED_ORIGINS="https://yourdomain.com"
+# For local development:
+export ALLOWED_ORIGINS="http://localhost:3000"
+
+# Deploy
+cd 03-lambda-websocket-stack
 source .venv/bin/activate
+pip install -r requirements.txt
 cdk deploy
 ```
 

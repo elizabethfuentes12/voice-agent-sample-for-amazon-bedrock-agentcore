@@ -72,10 +72,11 @@ camila-practice-speaking/
 │   │       └── create_deployment_package.sh
 │   ├── knowledge_bases/                # Bedrock KB construct
 │   ├── databases/                      # DynamoDB tables
-│   └── lambdas/                        # Lambda functions (TODO)
+│   └── lambdas/                        # Lambda functions
+│       └── s2s_handler/                # Nova Sonic streaming handler
 ├── python-server/                      # Original WebSocket server (reference)
 │   └── ...
-├── react-client/                       # Web client (TODO: migrate to CDK)
+├── react-client/                       # Web client
 │   └── ...
 ├── static/                             # Images and assets
 ├── README.md                           # This file
@@ -219,19 +220,17 @@ Agent: "You're close! The word is 'dangerous'—it's pronounced 'DAIN-jer-uhs.' 
 - **AgentCore Runtime**: Python 3.11, Strands Agent, search_knowledge_base tool
 - **IAM Roles**: Permissions for Memory, KB, Bedrock models
 
-### Phase 3: Lambda S2S Handler (TODO)
-- WebSocket event handler
+### Phase 3: Lambda S2S Handler ✅
+- Lambda Function URL with Response Streaming
 - S2S session manager (bidirectional streaming with Nova Sonic)
-- Invokes AgentCore Runtime for tool decisions
+- Invokes AgentCore Runtime on textOutput events
+- Story context loading from S3
 
-### Phase 4: API Gateway WebSocket (TODO)
-- WebSocket API for client connections
-- Routes: $connect, $disconnect, $default
-
-### Phase 5: Frontend (TODO)
+### Phase 4: Frontend (In Progress)
 - React app with microphone streaming
-- Real-time audio playback
-- Event visualization
+- Real-time audio playback via Function URL
+- Cognito authentication
+- Story catalog UI
 
 ## Recommended Stories for Practice
 
