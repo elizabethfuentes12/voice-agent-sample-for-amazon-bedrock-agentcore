@@ -57,6 +57,8 @@ class KBSearchLambda(Construct):
         self.function = lambda_.Function(
             self,
             "Function",
+            function_name="PracticeSpeaking-KBSearch",
+            description="Knowledge Base search - invoked by AgentCore tool for story retrieval",
             runtime=lambda_.Runtime.PYTHON_3_12,
             handler="lambda_function.lambda_handler",
             code=lambda_.Code.from_asset(lambda_code_path),

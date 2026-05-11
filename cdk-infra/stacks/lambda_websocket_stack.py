@@ -42,6 +42,7 @@ class LambdaStreamingStack(Stack):
             self,
             "S2sHandler",
             function_name="PracticeSpeaking-S2sStreaming",
+            description="Nova Sonic S2S streaming handler - invokes AgentCore for English practice conversations",
             runtime=lambda_.Runtime.PYTHON_3_12,
             handler="index.lambda_handler",
             code=lambda_.Code.from_asset(
@@ -57,10 +58,10 @@ class LambdaStreamingStack(Stack):
 
         # Lambda Function URL with Response Streaming (KEY FEATURE!)
         function_url = s2s_handler.add_function_url(
-            auth_type=lambda_.FunctionUrlAuthType.NONE,  # TODO: Add IAM auth in production
+            auth_type=lambda_.FunctionUrlAuthType.NONE,  # Public access for demo
             invoke_mode=lambda_.InvokeMode.RESPONSE_STREAM,  # Enable streaming
             cors=lambda_.FunctionUrlCorsOptions(
-                allowed_origins=["*"],  # TODO: Restrict in production
+                allowed_origins=["*"],  # Allow all origins for demo
                 allowed_methods=[lambda_.HttpMethod.POST],
                 allowed_headers=["*"],
                 max_age=Duration.hours(1),
