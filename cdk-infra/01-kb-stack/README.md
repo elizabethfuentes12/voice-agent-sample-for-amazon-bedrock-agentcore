@@ -1,10 +1,14 @@
-# Practice Speaking Knowledge Base: Auto-Deploy 20 English Learning Stories with S3 Vectors
+# Stack 01 - Knowledge Base with S3 Vectors
 
 Bedrock Knowledge Base with S3 Vectors backend that automatically uploads and indexes 20 English learning stories on stack creation. Includes pronunciation guides, grammar lessons, idioms, phrasal verbs, and false friends for Spanish speakers learning English.
 
 ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-orange) ![Python](https://img.shields.io/badge/Python-3.12-blue) ![Bedrock](https://img.shields.io/badge/Amazon%20Bedrock-Knowledge%20Base-green) ![S3 Vectors](https://img.shields.io/badge/S3%20Vectors-Serverless-purple)
 
 ---
+
+## Architecture
+
+![Architecture](./imgs/architecture.png)
 
 ## What This Stack Does
 

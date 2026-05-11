@@ -1,27 +1,32 @@
-# Practice Speaking Lambda + WebSocket Stack
+# Stack 03 - Lambda Response Streaming + Cognito
 
-Lambda S2S Handler and API Gateway WebSocket for Nova Sonic bidirectional audio streaming with AgentCore Runtime integration.
+Lambda with Response Streaming + Cognito for secure Nova Sonic bidirectional audio streaming with AgentCore Runtime integration.
 
-![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-orange) ![Python](https://img.shields.io/badge/Python-3.12-blue) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![API Gateway](https://img.shields.io/badge/Amazon-API%20Gateway-E7157B)
-
----
-
-## What This Stack Does
-
-Deploys a serverless WebSocket API for real-time audio streaming with Nova Sonic:
-
-- **API Gateway WebSocket API** for client connections
-- **Lambda S2S Handler** manages Nova Sonic bidirectional streaming
-- **DynamoDB Connections Table** tracks active WebSocket connections
-- **Cognito User Pool** for student authentication
-- **Automatic AgentCore integration** reads Runtime ARN from SSM (Stack 02)
-- **Story metadata integration** reads from S3 for frontend catalog
-
-Perfect for building a real-time voice conversation application with persistent memory and authentication.
+![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-orange) ![Python](https://img.shields.io/badge/Python-3.12-blue) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Cognito](https://img.shields.io/badge/Amazon-Cognito-C7131F)
 
 ---
 
 ## Architecture
+
+![Architecture](./imgs/architecture.png)
+
+## What This Stack Does
+
+Deploys secure serverless streaming infrastructure for Nova Sonic:
+
+- **Lambda Function URL** with Response Streaming (15 min timeout)
+- **IAM Authentication** - requires AWS Signature V4 (no public access)
+- **Cognito User Pool** - email + strong password authentication
+- **Cognito Identity Pool** - temporary AWS credentials for frontend
+- **DynamoDB Sessions Table** - tracks active WebSocket connections
+- **Automatic AgentCore integration** - reads Runtime ARN from SSM (Stack 02)
+- **CORS restrictions** - only specified domains allowed
+
+Perfect for production-ready voice conversation applications with enterprise security.
+
+---
+
+## Security Features
 
 ```
 ┌─────────────────────────────────────────────────────────────┐

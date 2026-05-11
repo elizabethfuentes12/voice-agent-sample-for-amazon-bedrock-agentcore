@@ -1,10 +1,14 @@
-# Practice Speaking AgentCore: Memory + Runtime with Knowledge Base Integration
+# Stack 02 - AgentCore Runtime + Memory
 
 Bedrock AgentCore Runtime with persistent Memory for personalized English learning. Deploys serverless agent compute, 2 memory strategies (LearningProgress + StudentPreferences), and automatic Knowledge Base integration. Includes Strands-based agent code with teaching pedagogy system prompt.
 
 ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-orange) ![Python](https://img.shields.io/badge/Python-3.11-blue) ![AgentCore](https://img.shields.io/badge/Amazon%20Bedrock-AgentCore-green) ![Strands](https://img.shields.io/badge/Strands-Agent-purple)
 
 ---
+
+## Architecture
+
+![Architecture](./imgs/architecture.png)
 
 ## What This Stack Does
 
