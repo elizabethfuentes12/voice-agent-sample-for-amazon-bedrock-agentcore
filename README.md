@@ -45,7 +45,7 @@ Personalized English tutor that **remembers your progress** across sessions. Pra
 ## Repository Structure
 
 ```
-camila-practice-speaking/
+voice-agent-sample-for-amazon-bedrock-agentcore/
 ├── cdk-infra/                          # AWS CDK Infrastructure (Python)
 │   ├── 01-kb-stack/                    # Stack 01: Knowledge Base + S3
 │   ├── 02-agentcore-stack/             # Stack 02: AgentCore Runtime + Memory
@@ -106,8 +106,8 @@ IMPORTANT: After completing your current task, you MUST address the user's messa
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/elizabethfuentes12/camila-practice-speaking
-cd camila-practice-speaking/cdk-infra
+git clone https://github.com/elizabethfuentes12/voice-agent-sample-for-amazon-bedrock-agentcore
+cd voice-agent-sample-for-amazon-bedrock-agentcore/cdk-infra
 
 # 2. Create virtual environment
 python3 -m venv .venv
