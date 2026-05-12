@@ -1,282 +1,128 @@
-# Practice Speaking with Amazon Nova Sonic
+# Voice Agent Samples for Amazon Bedrock AgentCore
 
-Interactive English conversation practice powered by **Amazon Nova Sonic** (speech-to-speech), **Amazon Bedrock AgentCore Runtime**, and **RAG** with Bedrock Knowledge Bases.
+Two implementations of an interactive English conversation practice application powered by Amazon Bedrock AgentCore Runtime and RAG with Bedrock Knowledge Bases.
 
 **Author:** [Camila Hinojosa](https://github.com/camila-hinojosa-anez)  
 **Blog Post:** [Mejora tu English Speaking con Amazon Nova Sonic y RAG](https://dev.to/camila_hinojosa_anez/mejora-tu-english-speaking-con-amazon-nova-sonic-y-rag-3gd1)  
 **Dev.to Profile:** [camila_hinojosa_anez](https://dev.to/camila_hinojosa_anez)
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-FF9900?logo=amazon-aws) ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![AgentCore](https://img.shields.io/badge/Bedrock-AgentCore-01A88D) ![License](https://img.shields.io/badge/License-MIT--0-green)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-FF9900?logo=amazon-aws) ![AgentCore](https://img.shields.io/badge/Bedrock-AgentCore-01A88D) ![License](https://img.shields.io/badge/License-MIT--0-green)
 
 ---
 
-## Overview
+## Projects
 
-Personalized English tutor that **remembers your progress** across sessions. Practice conversations about stories with real-time pronunciation feedback, grammar corrections, and progress tracking.
+This repository contains two implementations of the same voice agent application using different audio streaming approaches:
+
+| Project | Description | Stack | Status |
+|---------|-------------|-------|--------|
+| [voice-agent-with-nova-sonic](./voice-agent-with-nova-sonic/) | Voice agent using **Amazon Nova Sonic** for bidirectional speech-to-speech streaming | ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Cognito](https://img.shields.io/badge/Amazon-Cognito-C7131F) | ✅ Production Ready |
+| [voice-agent-with-pipecat](./voice-agent-with-pipecat/) | Voice agent using **Pipecat** framework for modular audio pipeline with better turn-taking | ![Pipecat](https://img.shields.io/badge/Pipecat-Framework-4A90E2) ![ECS](https://img.shields.io/badge/Amazon-ECS-ED7100) | 🚧 In Development |
+
+---
+
+## Architecture Comparison
+
+### Voice Agent with Nova Sonic
+
+**Best for:** Simple deployments, serverless architecture, AWS-native solution
+
+```
+Frontend → Lambda Function URL → Nova Sonic (S2S) → AgentCore Runtime
+                                      ↓
+                                 Audio Stream
+```
 
 **Key Features:**
-- ✅ Real-time bidirectional audio streaming (Amazon Nova Sonic)
-- ✅ Persistent student memory (name, vocabulary, corrections, progress)
-- ✅ Story-based conversation practice with RAG
-- ✅ Grammar and pronunciation corrections (one at a time)
-- ✅ 5-star rating system with detailed feedback
-- ✅ Production-grade security (Cognito + IAM authentication)
+- ✅ Fully serverless (Lambda Response Streaming)
+- ✅ Single AWS service for S2S (Nova Sonic)
+- ✅ IAM authentication with Cognito
+- ✅ 15-minute conversation timeout
+- ✅ Simple deployment with CDK
 
----
+### Voice Agent with Pipecat
 
-## Architecture
-
-![Architecture Diagram](./docs/imgs/architecture.png)
-
-### Tech Stack
-
-| Component | Service | Purpose |
-|-----------|---------|---------|
-| **S2S Model** | Amazon Nova Sonic | Bidirectional speech-to-speech streaming |
-| **Agent Runtime** | Bedrock AgentCore | English tutor with Strands framework |
-| **Memory** | Bedrock AgentCore Memory | Persistent student progress tracking |
-| **RAG** | Bedrock Knowledge Base | Story catalog with semantic search |
-| **Streaming** | Lambda Response Streaming | Real-time audio handling (15 min timeout) |
-| **Auth** | Cognito User Pool + Identity Pool | Email/password + IAM credentials |
-| **Frontend** | React + CloudFront (planned) | Web UI with microphone |
-
----
-
-## Repository Structure
+**Best for:** Production applications, better turn-taking, modular audio pipeline
 
 ```
-voice-agent-sample-for-amazon-bedrock-agentcore/
-├── cdk-infra/                          # AWS CDK Infrastructure (Python)
-│   ├── 01-kb-stack/                    # Stack 01: Knowledge Base + S3
-│   ├── 02-agentcore-stack/             # Stack 02: AgentCore Runtime + Memory
-│   ├── 03-lambda-websocket-stack/      # Stack 03: Lambda + Cognito
-│   ├── stacks/                         # Stack definitions
-│   │   ├── kb_stack.py
-│   │   ├── agentcore_stack.py
-│   │   └── lambda_websocket_stack.py
-│   ├── agentcore/                      # AgentCore constructs
-│   │   ├── agentcore_memory.py         # Memory with 2 strategies
-│   │   ├── agentcore_role.py           # IAM permissions
-│   │   ├── agentcore_deployment.py     # Runtime deployment
-│   │   └── agent_code/
-│   │       ├── practice_speaking_agent.py  # Strands agent + system prompt
-│   │       └── search_knowledge_base.py    # KB retrieval tool
-│   ├── lambdas/                        # Lambda functions
-│   │   └── s2s_handler/                # Nova Sonic streaming handler
-│   ├── knowledge_bases/                # KB construct
-│   ├── databases/                      # DynamoDB tables
-│   └── scripts/
-│       └── security-check.sh           # Pre-deployment validation
-├── docs/                               # Documentation + diagrams
-├── stories/                            # Sample stories for practice
-├── notebooks/                          # Testing notebooks
-└── test-nova-sonic-local/              # Local Nova Sonic testing
-
-<system-reminder>
-The user sent a new message while you were working:
-el nombre del repo en la descripcion y todo lo que hay aqui esta mal ese es el repo de referencia https://github.com/aws-samples/sample-serverless-nova-sonic-chat que fue la base pero no tiene por que ser nombrado en este proyecto. hay que hacerlo sin mencionar nada del otro ese es para refencia
-
-IMPORTANT: After completing your current task, you MUST address the user's message above. Do not ignore it.
-</system-reminder>
+Frontend → WebSocket → ECS Fargate → Pipecat Pipeline → AgentCore Runtime
+                                          ↓
+                                    STT → LLM → TTS
 ```
+
+**Key Features:**
+- ✅ Modular audio pipeline (STT, LLM, TTS separated)
+- ✅ Better turn-taking and interruption handling
+- ✅ Lower latency with streaming TTS
+- ✅ Support for multiple TTS providers (ElevenLabs, Cartesia, Deepgram)
+- ✅ WebRTC support
 
 ---
 
-## Deployed Stacks
+## Common Features
 
-| Stack | Description | Status |
-|-------|-------------|--------|
-| **PracticeSpeaking-KB-dev** | Knowledge Base with story catalog (S3 backend) | ✅ Deployed |
-| **PracticeSpeaking-AgentCore-dev** | AgentCore Runtime + Memory for student progress | ✅ Deployed |
-| **PracticeSpeaking-LambdaStreaming-dev** | Lambda + Cognito for secure Nova Sonic streaming | ✅ Deployed |
+Both implementations share:
+
+- **AgentCore Runtime** - Serverless agent with Strands framework
+- **AgentCore Memory** - Persistent student progress tracking (name, vocabulary, corrections)
+- **Bedrock Knowledge Base** - Story catalog with RAG
+- **System Prompt** - English tutor with pedagogical rules
+- **Production Security** - IAM authentication, CORS restrictions
+- **AWS CDK Infrastructure** - Infrastructure as code
 
 ---
 
 ## Quick Start
 
-### Prerequisites
-
-- AWS account with Bedrock, Lambda, Cognito access
-- AWS CLI configured: `aws configure`
-- Node.js (for CDK CLI): `npm install -g aws-cdk`
-- Python 3.12+
-- Bootstrap CDK: `cdk bootstrap aws://ACCOUNT_ID/us-east-1`
-
-### Deploy
+### Voice Agent with Nova Sonic
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/elizabethfuentes12/voice-agent-sample-for-amazon-bedrock-agentcore
-cd voice-agent-sample-for-amazon-bedrock-agentcore/cdk-infra
-
-# 2. Create virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Set allowed origins (required for Stack 03)
-export ALLOWED_ORIGINS="http://localhost:3000"  # For development
-# For production: export ALLOWED_ORIGINS="https://yourdomain.com"
-
-# 5. Run security validation
-./scripts/security-check.sh
-
-# 6. Deploy all stacks
-cdk deploy --all --require-approval never
+cd voice-agent-with-nova-sonic
+# See README.md for deployment instructions
 ```
 
-**Duration:** ~10-15 minutes
-
-**What gets deployed:**
-- ✅ Knowledge Base with S3 backend for stories
-- ✅ AgentCore Memory (2 strategies: LearningProgress + StudentPreferences)
-- ✅ AgentCore Runtime with English tutor agent
-- ✅ Lambda Function URL with Response Streaming
-- ✅ Cognito User Pool + Identity Pool
-- ✅ DynamoDB table for WebSocket session tracking
-- ✅ IAM roles and SSM parameters
-
-### Cleanup
+### Voice Agent with Pipecat
 
 ```bash
-cd cdk-infra
-source .venv/bin/activate
-cdk destroy --all --force
+cd voice-agent-with-pipecat
+# See README.md for deployment instructions
 ```
 
 ---
 
-## System Prompt Philosophy
+## When to Use Each
 
-### Teaching Approach
+### Use Nova Sonic if you want:
+- ✅ Fastest deployment (serverless, no containers)
+- ✅ Lower operational complexity
+- ✅ AWS-native solution without external dependencies
+- ✅ Pay-per-use pricing model
+- ✅ Adequate turn-taking for most use cases
 
-**ONE QUESTION AT A TIME:**
-- Ask ONLY ONE question per turn
-- STOP talking after asking
-- WAIT for student response
-- Keep responses SHORT (10-20 words max)
-
-**Corrections (one at a time):**
-- Grammar OR pronunciation (never both)
-- Start with encouragement: "Good thought!", "You're close!"
-- Be specific: "'th' in 'think' is soft—tongue between teeth"
-- Ask student to retry
-
-**Memory Integration:**
-- Uses student's name consistently
-- References progress: "Last week 'th' sounds were hard, now much better!"
-- Suggests next lessons based on completed stories
-
-**Example:**
-```
-Student: "The island was very danger-oss."
-Agent: "You're close! The word is 'dangerous'—pronounced 'DAIN-jer-uhs.' Let's say it together."
-```
+### Use Pipecat if you want:
+- ✅ Better turn-taking and interruption handling
+- ✅ Lower latency with streaming TTS
+- ✅ Modular audio pipeline (swap STT/TTS providers)
+- ✅ WebRTC support for browser integration
+- ✅ Production-grade conversation quality
 
 ---
 
-## Security
+## Cost Comparison
 
-✅ **Cognito User Pool** - Email + strong password authentication  
-✅ **Cognito Identity Pool** - AWS credentials for authenticated users  
-✅ **IAM Authentication** - Lambda Function URL requires AWS Signature V4  
-✅ **CORS Restrictions** - No wildcards, must specify frontend domains  
-✅ **Least Privilege** - Users can only invoke Lambda, nothing else
+**Monthly cost for 1,000 users (10 sessions each, 10 min sessions):**
 
-See [Stack 03 SECURITY.md](./cdk-infra/03-lambda-websocket-stack/SECURITY.md) for authentication flow and frontend integration guide.
+| Component | Nova Sonic Version | Pipecat Version |
+|-----------|-------------------|-----------------|
+| S2S Model | Nova Sonic: ~$40 | STT (Transcribe): ~$12 |
+| TTS | Included in Nova | ElevenLabs: ~$30 |
+| Compute | Lambda: ~$10 | ECS Fargate: ~$20 |
+| AgentCore | ~$20 | ~$20 |
+| Knowledge Base | ~$8 | ~$8 |
+| Other (Cognito, DynamoDB) | < $2 | < $2 |
+| **Total** | **~$80/month** | **~$92/month** |
 
----
-
-## Testing
-
-### Test AgentCore Memory
-
-```bash
-cd cdk-infra
-python test_agent_memory.py
-```
-
-### Test Nova Sonic Locally
-
-```bash
-cd test-nova-sonic-local
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python nova_sonic.py --debug
-```
-
-⚠️ **Use headset** - PyAudio has echo issues with speakers
-
-### Validate Security
-
-```bash
-cd cdk-infra
-./scripts/security-check.sh
-```
-
----
-
-## Cost Estimate
-
-**Monthly cost for 1,000 users (10 sessions each):**
-
-| Service | Cost |
-|---------|------|
-| Nova Sonic (10 min sessions) | ~$40 |
-| AgentCore Runtime | ~$20 |
-| Lambda Response Streaming | ~$10 |
-| Knowledge Base | ~$8 |
-| Cognito | Free (< 50K MAUs) |
-| DynamoDB | < $1 |
-| **Total** | **~$80/month** |
-
----
-
-## Story Recommendations
-
-Free stories from [American Literature](https://americanliterature.com/short-story-library):
-
-**Quick Reads (< 5 minutes):**
-- "The Story of An Hour" - Kate Chopin
-- "Thank You, M'am" - Langston Hughes
-- "The Little Match Girl" - Hans Christian Andersen
-
-**Intermediate (5-10 minutes):**
-- "The Gift of the Magi" - O. Henry
-- "The Tell-Tale Heart" - Edgar Allan Poe
-
-Upload stories to S3 after deployment:
-```bash
-BUCKET=$(aws ssm get-parameter --name /practice-speaking-v2/knowledge-base/stories-bucket --query 'Parameter.Value' --output text)
-aws s3 cp stories/ s3://$BUCKET/ --recursive
-```
-
----
-
-## Troubleshooting
-
-### "ALLOWED_ORIGINS not set"
-
-**Solution:**
-```bash
-export ALLOWED_ORIGINS="http://localhost:3000"
-cdk deploy
-```
-
-### "Missing Authentication Token" (Lambda 403)
-
-**Cause:** Frontend not signing requests with AWS Signature V4
-
-**Solution:** See [SECURITY.md](./cdk-infra/03-lambda-websocket-stack/SECURITY.md) for authentication flow
-
-### Memory not persisting
-
-**Cause:** Memory takes ~2 minutes to index after first event
-
-**Solution:** Wait 2 minutes after first session, then test again
+*Note: Costs vary based on actual usage patterns and provider selection*
 
 ---
 
@@ -300,8 +146,16 @@ This project is licensed under the MIT-0 License. See the [LICENSE](LICENSE) fil
 
 ## References
 
+### Nova Sonic Version
 - [Amazon Nova Sonic Documentation](https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html)
+- [Lambda Response Streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html)
+
+### Pipecat Version
+- [Pipecat Framework](https://github.com/pipecat-ai/pipecat)
+- [Pipecat Documentation](https://docs.pipecat.ai/)
+- [ECS Fargate](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html)
+
+### Common
 - [AgentCore Memory API](https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_Memory.html)
 - [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html)
-- [Lambda Response Streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html)
 - [Cognito Identity Pools](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html)

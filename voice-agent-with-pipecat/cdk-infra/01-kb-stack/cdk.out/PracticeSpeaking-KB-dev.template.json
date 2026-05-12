@@ -1,0 +1,887 @@
+{
+ "Description": "Practice Speaking - Knowledge Base with S3 Vectors (dev)",
+ "Resources": {
+  "KBStoriesBucketB8797F2D": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ],
+    "VersioningConfiguration": {
+     "Status": "Enabled"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/StoriesBucket/Resource"
+   }
+  },
+  "KBStoriesBucketPolicy2576D9E4": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "KBStoriesBucketB8797F2D"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:PutBucketPolicy"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "KBStoriesBucketB8797F2D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "KBStoriesBucketB8797F2D",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/StoriesBucket/Policy/Resource"
+   }
+  },
+  "KBStoriesBucketAutoDeleteObjectsCustomResourceC1B11AC3": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "KBStoriesBucketB8797F2D"
+    }
+   },
+   "DependsOn": [
+    "KBStoriesBucketPolicy2576D9E4"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/StoriesBucket/AutoDeleteObjectsCustomResource/Default"
+   }
+  },
+  "KBKnowledgeBaseRole5B0CBECE": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "bedrock.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Description": "Execution role for Bedrock Knowledge Base with S3 Vectors"
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/KnowledgeBaseRole/Resource"
+   }
+  },
+  "KBKnowledgeBaseRoleDefaultPolicyC73C8989": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:GetBucket*",
+        "s3:GetObject*",
+        "s3:List*"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "KBStoriesBucketB8797F2D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "KBStoriesBucketB8797F2D",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "s3vectors:*",
+       "Effect": "Allow",
+       "Resource": [
+        "arn:aws:s3vectors:us-east-1:222634367169:bucket/practice-speak-vectors-222634367169",
+        "arn:aws:s3vectors:us-east-1:222634367169:bucket/practice-speak-vectors-222634367169/*"
+       ]
+      },
+      {
+       "Action": "bedrock:InvokeModel",
+       "Effect": "Allow",
+       "Resource": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "KBKnowledgeBaseRoleDefaultPolicyC73C8989",
+    "Roles": [
+     {
+      "Ref": "KBKnowledgeBaseRole5B0CBECE"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/KnowledgeBaseRole/DefaultPolicy/Resource"
+   }
+  },
+  "KBVectorCreatorRole10AA84B9": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/VectorCreatorRole/Resource"
+   }
+  },
+  "KBVectorCreatorRoleDefaultPolicyD8513A45": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3vectors:CreateIndex",
+        "s3vectors:CreateVectorBucket",
+        "s3vectors:DeleteIndex",
+        "s3vectors:DeleteVectorBucket",
+        "s3vectors:GetIndex",
+        "s3vectors:GetVectorBucket"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "KBVectorCreatorRoleDefaultPolicyD8513A45",
+    "Roles": [
+     {
+      "Ref": "KBVectorCreatorRole10AA84B9"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/VectorCreatorRole/DefaultPolicy/Resource"
+   }
+  },
+  "KBVectorCreatorEF0EA3F6": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-222634367169-us-east-1",
+     "S3Key": "6a92b13d87c01f49d165c9c4ce0cc7e971640de300e080d19441a719bfdafbf5.zip"
+    },
+    "Handler": "lambda_function.lambda_handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "KBVectorCreatorRole10AA84B9",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.12",
+    "Timeout": 300
+   },
+   "DependsOn": [
+    "KBVectorCreatorRoleDefaultPolicyD8513A45",
+    "KBVectorCreatorRole10AA84B9"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/VectorCreator/Resource",
+    "aws:asset:path": "asset.6a92b13d87c01f49d165c9c4ce0cc7e971640de300e080d19441a719bfdafbf5",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "KBVectorCreatorInvokes7el4VyVW4kSjoFxHdsoMR53mTECibcHNIJEjJRPPAA8426552": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "KBVectorCreatorEF0EA3F6",
+      "Arn"
+     ]
+    },
+    "Principal": "cloudformation.amazonaws.com"
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/VectorCreator/Invokes7el4VyVW4kSjoFxHdsoMR53mTECibcHN+IJEjJRPPA="
+   }
+  },
+  "KBStoriesUploaderRoleFBD753E1": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/StoriesUploaderRole/Resource"
+   }
+  },
+  "KBStoriesUploaderRoleDefaultPolicyF890DE8C": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:Abort*",
+        "s3:DeleteObject*",
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "KBStoriesBucketB8797F2D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "KBStoriesBucketB8797F2D",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "KBStoriesUploaderRoleDefaultPolicyF890DE8C",
+    "Roles": [
+     {
+      "Ref": "KBStoriesUploaderRoleFBD753E1"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/StoriesUploaderRole/DefaultPolicy/Resource"
+   }
+  },
+  "KBStoriesUploaderB33B93F1": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-222634367169-us-east-1",
+     "S3Key": "e2ff2a5f5bdcdb365c74edaeeba8fb17d277b2488cd8bfca6c41160df2daa0f7.zip"
+    },
+    "Handler": "lambda_function.lambda_handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "KBStoriesUploaderRoleFBD753E1",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.12",
+    "Timeout": 120
+   },
+   "DependsOn": [
+    "KBStoriesUploaderRoleDefaultPolicyF890DE8C",
+    "KBStoriesUploaderRoleFBD753E1"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/StoriesUploader/Resource",
+    "aws:asset:path": "asset.e2ff2a5f5bdcdb365c74edaeeba8fb17d277b2488cd8bfca6c41160df2daa0f7",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "KBStoriesUploaderInvokes7el4VyVW4kSjoFxHdsoMR53mTECibcHNIJEjJRPPA56606CFF": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "KBStoriesUploaderB33B93F1",
+      "Arn"
+     ]
+    },
+    "Principal": "cloudformation.amazonaws.com"
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/StoriesUploader/Invokes7el4VyVW4kSjoFxHdsoMR53mTECibcHN+IJEjJRPPA="
+   }
+  },
+  "KBUploadStoriesD7D837DE": {
+   "Type": "AWS::CloudFormation::CustomResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "KBStoriesUploaderB33B93F1",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "KBStoriesBucketB8797F2D"
+    },
+    "Timestamp": "1778448490"
+   },
+   "DependsOn": [
+    "KBStoriesBucketAutoDeleteObjectsCustomResourceC1B11AC3",
+    "KBStoriesBucketPolicy2576D9E4",
+    "KBStoriesBucketB8797F2D"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/UploadStories/Default"
+   }
+  },
+  "KBCreateVector7533E8CA": {
+   "Type": "AWS::CloudFormation::CustomResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "KBVectorCreatorEF0EA3F6",
+      "Arn"
+     ]
+    },
+    "VectorBucketName": "practice-speak-vectors-222634367169",
+    "IndexName": "stories-index",
+    "Dimension": 1024,
+    "Region": "us-east-1",
+    "Timestamp": "1778448490"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/CreateVector/Default"
+   }
+  },
+  "KBKnowledgeBase07CB2024": {
+   "Type": "AWS::Bedrock::KnowledgeBase",
+   "Properties": {
+    "Description": "Stories and lessons for English speaking practice",
+    "KnowledgeBaseConfiguration": {
+     "Type": "VECTOR",
+     "VectorKnowledgeBaseConfiguration": {
+      "EmbeddingModelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+     }
+    },
+    "Name": "PracticeSpeakingStories",
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "KBKnowledgeBaseRole5B0CBECE",
+      "Arn"
+     ]
+    },
+    "StorageConfiguration": {
+     "S3VectorsConfiguration": {
+      "IndexArn": {
+       "Fn::GetAtt": [
+        "KBCreateVector7533E8CA",
+        "IndexArn"
+       ]
+      },
+      "VectorBucketArn": {
+       "Fn::GetAtt": [
+        "KBCreateVector7533E8CA",
+        "VectorBucketArn"
+       ]
+      }
+     },
+     "Type": "S3_VECTORS"
+    }
+   },
+   "DependsOn": [
+    "KBCreateVector7533E8CA",
+    "KBKnowledgeBaseRoleDefaultPolicyC73C8989",
+    "KBKnowledgeBaseRole5B0CBECE"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/KnowledgeBase"
+   }
+  },
+  "KBDataSource99775A8F": {
+   "Type": "AWS::Bedrock::DataSource",
+   "Properties": {
+    "DataSourceConfiguration": {
+     "S3Configuration": {
+      "BucketArn": {
+       "Fn::GetAtt": [
+        "KBStoriesBucketB8797F2D",
+        "Arn"
+       ]
+      }
+     },
+     "Type": "S3"
+    },
+    "Description": "S3 bucket with stories and lessons",
+    "KnowledgeBaseId": {
+     "Fn::GetAtt": [
+      "KBKnowledgeBase07CB2024",
+      "KnowledgeBaseId"
+     ]
+    },
+    "Name": "StoriesDataSource"
+   },
+   "DependsOn": [
+    "KBKnowledgeBase07CB2024"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/DataSource"
+   }
+  },
+  "KBKBSyncRole749DA23B": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/KBSyncRole/Resource"
+   }
+  },
+  "KBKBSyncRoleDefaultPolicyB4A00EB3": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "bedrock:ListIngestionJobs",
+        "bedrock:StartIngestionJob"
+       ],
+       "Effect": "Allow",
+       "Resource": "arn:aws:bedrock:us-east-1:222634367169:knowledge-base/*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "KBKBSyncRoleDefaultPolicyB4A00EB3",
+    "Roles": [
+     {
+      "Ref": "KBKBSyncRole749DA23B"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/KBSyncRole/DefaultPolicy/Resource"
+   }
+  },
+  "KBKBSync50410B44": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-222634367169-us-east-1",
+     "S3Key": "521f28f4d327028da385ab55a28de5b605a7b962f916a8ce4fd2f5ff3c35e03e.zip"
+    },
+    "Handler": "lambda_function.lambda_handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "KBKBSyncRole749DA23B",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.12",
+    "Timeout": 180
+   },
+   "DependsOn": [
+    "KBKBSyncRoleDefaultPolicyB4A00EB3",
+    "KBKBSyncRole749DA23B"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/KBSync/Resource",
+    "aws:asset:path": "asset.521f28f4d327028da385ab55a28de5b605a7b962f916a8ce4fd2f5ff3c35e03e",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "KBKBSyncInvokes7el4VyVW4kSjoFxHdsoMR53mTECibcHNIJEjJRPPAEC0703E9": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "KBKBSync50410B44",
+      "Arn"
+     ]
+    },
+    "Principal": "cloudformation.amazonaws.com"
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/KBSync/Invokes7el4VyVW4kSjoFxHdsoMR53mTECibcHN+IJEjJRPPA="
+   }
+  },
+  "KBSyncKBC652C3FA": {
+   "Type": "AWS::CloudFormation::CustomResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "KBKBSync50410B44",
+      "Arn"
+     ]
+    },
+    "KnowledgeBaseId": {
+     "Fn::GetAtt": [
+      "KBKnowledgeBase07CB2024",
+      "KnowledgeBaseId"
+     ]
+    },
+    "DataSourceId": {
+     "Fn::GetAtt": [
+      "KBDataSource99775A8F",
+      "DataSourceId"
+     ]
+    },
+    "Timestamp": "1778448490"
+   },
+   "DependsOn": [
+    "KBDataSource99775A8F",
+    "KBUploadStoriesD7D837DE"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/SyncKB/Default"
+   }
+  },
+  "KBKBIdParamE0CE12BB": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Description": "Knowledge Base ID",
+    "Name": "/practice-speaking-v2/knowledge-base/kb-id",
+    "Type": "String",
+    "Value": {
+     "Fn::GetAtt": [
+      "KBKnowledgeBase07CB2024",
+      "KnowledgeBaseId"
+     ]
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/KBIdParam/Resource"
+   }
+  },
+  "KBStoriesBucketParamEF9D02C3": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Description": "S3 bucket for stories",
+    "Name": "/practice-speaking-v2/knowledge-base/stories-bucket",
+    "Type": "String",
+    "Value": {
+     "Ref": "KBStoriesBucketB8797F2D"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/StoriesBucketParam/Resource"
+   }
+  },
+  "KBVectorsBucketParamC59BCC4B": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Description": "S3 Vector Bucket name",
+    "Name": "/practice-speaking-v2/knowledge-base/vectors-bucket",
+    "Type": "String",
+    "Value": "practice-speak-vectors-222634367169"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/KB/VectorsBucketParam/Resource"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-222634367169-us-east-1",
+     "S3Key": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Lambda function for auto-deleting objects in ",
+       {
+        "Ref": "KBStoriesBucketB8797F2D"
+       },
+       " S3 bucket."
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler",
+    "aws:asset:path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+    "aws:asset:property": "Code"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/5VRO2/DIBD+LfFMqJKoqtQtD3XpECsZqyrC+JoSG6i4o2mE+O8FIytWt073Hfc9Dljy5eOKL2biinPZdvNeNTwcSciOpaNTwBUPGy87ILb9MAW9hUqrH2Wq52oqy/xEH0bIC3Xtye6gB4J9cwFJWMV3Vka17ZW83V1L/w/vIki7EmgwU+uNQIhMCc3DwfaQM4Z6jywosl7ophU8vHgjSVmTZ1Ncg9MKMXWR4eokEIGQr3NhDbTOyo6HxHs19tpDe4YcnYU7QeJovZNpEUSd39Qpc66FEzq9hhvMxyZGtvVIVh8AB82w8YiHtHTNc9L/4dXOfqsW3Ji69/TlKbL6Rp/WPKSPXfCn2QWVmjtvSGngh1J/ASlxhIH4AQAA"
+   },
+   "Metadata": {
+    "aws:cdk:path": "PracticeSpeaking-KB-dev/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "StoriesBucketName": {
+   "Description": "S3 bucket for uploading stories",
+   "Value": {
+    "Ref": "KBStoriesBucketB8797F2D"
+   }
+  },
+  "VectorsBucketName": {
+   "Description": "S3 Vector Bucket for embeddings (created via Custom Resource)",
+   "Value": "practice-speak-vectors-222634367169"
+  },
+  "VectorIndexArn": {
+   "Description": "S3 Vector Index ARN",
+   "Value": {
+    "Fn::GetAtt": [
+     "KBCreateVector7533E8CA",
+     "IndexArn"
+    ]
+   }
+  },
+  "KnowledgeBaseId": {
+   "Description": "Bedrock Knowledge Base ID",
+   "Value": {
+    "Fn::GetAtt": [
+     "KBKnowledgeBase07CB2024",
+     "KnowledgeBaseId"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,4 @@
+boto3>=1.35.0
+aws_sdk_bedrock_runtime>=0.0.1
+smithy-aws-core>=0.0.1
+pytz

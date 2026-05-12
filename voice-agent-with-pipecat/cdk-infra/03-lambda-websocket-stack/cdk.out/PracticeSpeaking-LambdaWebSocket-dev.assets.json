@@ -1,0 +1,36 @@
+{
+  "version": "53.0.0",
+  "files": {
+    "47aa41be88a3f3d84c567085b6b4a7b379fa6bc153481bc04539de206bb7a807": {
+      "displayName": "S2sHandler/Code",
+      "source": {
+        "path": "asset.47aa41be88a3f3d84c567085b6b4a7b379fa6bc153481bc04539de206bb7a807",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "222634367169-us-east-1-c3e6a550": {
+          "bucketName": "cdk-hnb659fds-assets-222634367169-us-east-1",
+          "objectKey": "47aa41be88a3f3d84c567085b6b4a7b379fa6bc153481bc04539de206bb7a807.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::222634367169:role/cdk-hnb659fds-file-publishing-role-222634367169-us-east-1"
+        }
+      }
+    },
+    "19079916e40858827d8697ef01d016b41eb215cf810cadede1876c7216544e3f": {
+      "displayName": "PracticeSpeaking-LambdaWebSocket-dev Template",
+      "source": {
+        "path": "PracticeSpeaking-LambdaWebSocket-dev.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "222634367169-us-east-1-1778366a": {
+          "bucketName": "cdk-hnb659fds-assets-222634367169-us-east-1",
+          "objectKey": "19079916e40858827d8697ef01d016b41eb215cf810cadede1876c7216544e3f.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::222634367169:role/cdk-hnb659fds-file-publishing-role-222634367169-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
