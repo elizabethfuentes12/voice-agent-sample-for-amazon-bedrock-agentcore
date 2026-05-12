@@ -117,6 +117,33 @@ voice-agent-with-pipecat/
 
 ---
 
+## Prerequisites
+
+### Required Credentials
+
+1. **AWS Credentials** - Configure AWS CLI:
+   ```bash
+   aws configure
+   # Or use AWS SSO: aws sso login
+   ```
+
+2. **Daily.co API Key** (for full audio pipeline):
+   - Sign up at https://dashboard.daily.co/ (FREE tier: 10K min/month)
+   - Get API key from Developers > API Keys
+
+### Setup
+
+```bash
+cd voice-agent-with-pipecat
+
+# Copy environment template
+cp .env.example .env
+
+# Edit .env and add your credentials
+# AWS credentials are read from ~/.aws/credentials by default
+# Daily.co credentials needed only for full audio pipeline
+```
+
 ## Quick Start
 
 ### Simple Test (2 minutes)
@@ -124,17 +151,15 @@ voice-agent-with-pipecat/
 ```bash
 cd voice-agent-with-pipecat
 
-# Set up environment (if not already done)
-export AWS_REGION=us-east-1
-
-# Run local test
+# Run local test (no .env needed, uses AWS CLI credentials)
 python bot.py
 ```
 
 This will:
-1. ✅ Test AgentCore connection
-2. ✅ Verify Memory and KB are accessible
-3. ✅ Show you next steps for full audio pipeline
+1. ✅ Auto-fetch AgentCore Runtime ARN from AWS SSM
+2. ✅ Test AgentCore connection
+3. ✅ Verify Memory and KB are accessible
+4. ✅ Show you next steps for full audio pipeline
 
 ### Full Audio Pipeline (Advanced)
 

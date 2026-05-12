@@ -16,22 +16,23 @@ This repository contains two implementations of the same voice agent application
 
 | Project | Description | Stack | Purpose |
 |---------|-------------|-------|---------|
-| [voice-agent-with-nova-sonic](./voice-agent-with-nova-sonic/) | **PRODUCTION** - Serverless voice agent using **Amazon Nova Sonic** for bidirectional S2S streaming | ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Production](https://img.shields.io/badge/Production-Ready-green) | Deploy to AWS |
-| [voice-agent-with-pipecat](./voice-agent-with-pipecat/) | **DEVELOPMENT** - Local testing using **Pipecat** framework with FREE Whisper + Coqui TTS | ![Pipecat](https://img.shields.io/badge/Pipecat-FREE-00D084) ![Local](https://img.shields.io/badge/Local-Dev-blue) | Test locally |
+| [voice-agent-with-pipecat](./voice-agent-with-pipecat/) | **DEVELOPMENT** - Local testing using **Pipecat** framework with FREE Whisper + Coqui TTS | ![Pipecat](https://img.shields.io/badge/Pipecat-FREE-00D084) ![Local](https://img.shields.io/badge/Local-Dev-blue) | **Start here** - Test locally first |
+| [voice-agent-with-nova-sonic](./voice-agent-with-nova-sonic/) | **PRODUCTION** - Serverless voice agent using **Amazon Nova Sonic** for bidirectional S2S streaming | ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Production](https://img.shields.io/badge/Production-Ready-green) | Deploy to AWS after testing |
 
-### Which One to Use?
+### Recommended Workflow
 
-- **For Production Deployment** → Use `voice-agent-with-nova-sonic`
-  - Serverless Lambda architecture
-  - Auto-scaling
-  - Built-in audio processing (Nova Sonic S2S)
-  - Lower operational overhead
-  
-- **For Local Development/Testing** → Use `voice-agent-with-pipecat`
-  - Test AgentCore locally without deploying
-  - FREE audio processing (Whisper + Coqui TTS)
-  - Based on [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by [Camila Hinojosa](https://github.com/camila-hinojosa-anez)
-  - Learn how the audio pipeline works
+**1. Start with Pipecat (Development)** → `voice-agent-with-pipecat`
+  - ✅ Test AgentCore locally without deploying
+  - ✅ FREE audio processing (Whisper + Coqui TTS)
+  - ✅ Validate agent responses and memory
+  - ✅ Based on [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by [Camila Hinojosa](https://github.com/camila-hinojosa-anez)
+  - ✅ Learn how the audio pipeline works
+
+**2. Deploy to Production** → `voice-agent-with-nova-sonic`
+  - ✅ Serverless Lambda architecture
+  - ✅ Auto-scaling
+  - ✅ Built-in audio processing (Nova Sonic S2S)
+  - ✅ Lower operational overhead
 
 ---
 
@@ -143,9 +144,34 @@ Both implementations share:
 
 ## Quick Start
 
-### 🚀 Production Deployment (Nova Sonic)
+### Step 1: 🧪 Test Locally (Pipecat)
 
-Deploy the serverless production version:
+**Start here** - Test without deploying anything:
+
+```bash
+cd voice-agent-with-pipecat
+
+# Configure AWS credentials
+aws configure
+# Or: aws sso login
+
+# Run local test
+python bot.py
+```
+
+**This will:**
+- ✅ Test AgentCore connection
+- ✅ Verify Memory persistence
+- ✅ Validate Knowledge Base access
+- ✅ Show next steps for full audio pipeline
+
+**Based on:** [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by [Camila Hinojosa](https://github.com/camila-hinojosa-anez)
+
+**Note:** Requires AWS credentials but uses existing deployed resources (KB, AgentCore, Memory shared with Nova Sonic version)
+
+### Step 2: 🚀 Deploy to Production (Nova Sonic)
+
+After testing locally, deploy the serverless production version:
 
 ```bash
 cd voice-agent-with-nova-sonic/cdk-infra
@@ -155,26 +181,9 @@ cdk deploy --all
 ```
 
 **Deploys:**
-- Knowledge Base (shared)
-- AgentCore Runtime + Memory (shared)
+- Knowledge Base (if not exists)
+- AgentCore Runtime + Memory (if not exists)
 - Lambda + Nova Sonic (production app)
-
-### 🧪 Local Development (Pipecat)
-
-Test locally without deploying:
-
-```bash
-cd voice-agent-with-pipecat
-python bot.py
-```
-
-**Tests:**
-- AgentCore connection
-- Memory persistence
-- Knowledge Base access
-- Shows next steps for full audio pipeline
-
-**Based on:** [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by [Camila Hinojosa](https://github.com/camila-hinojosa-anez)
 
 ---
 
