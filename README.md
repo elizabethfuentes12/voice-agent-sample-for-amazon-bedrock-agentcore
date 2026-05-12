@@ -28,9 +28,15 @@ This repository contains two implementations of the same voice agent application
 **Best for:** Simple deployments, serverless architecture, AWS-native solution
 
 ```
-Frontend → Lambda Function URL → Nova Sonic (S2S) → AgentCore Runtime
-                                      ↓
-                                 Audio Stream
+Frontend → Lambda Function URL (Response Streaming)
+              ↓ Bidirectional Audio Stream
+           Nova Sonic (S2S Model)
+              ↓ textOutput events (user transcript)
+           AgentCore Runtime
+              ↓ agent response text
+           Nova Sonic (audio synthesis)
+              ↓ audio chunks
+           Frontend
 ```
 
 **Key Features:**
@@ -45,9 +51,14 @@ Frontend → Lambda Function URL → Nova Sonic (S2S) → AgentCore Runtime
 **Best for:** Production applications, better turn-taking, modular audio pipeline
 
 ```
-Frontend → WebSocket → ECS Fargate → Pipecat Pipeline → AgentCore Runtime
-                                          ↓
-                                    STT → LLM → TTS
+Frontend → WebSocket → ECS Fargate (Pipecat Bot)
+                          ↓
+                       Pipecat Pipeline:
+                       1. STT (Transcribe/Deepgram) - audio → text
+                       2. AgentCore Runtime - text → response
+                       3. TTS (ElevenLabs/Cartesia) - response → audio
+                          ↓
+                       Frontend (audio playback)
 ```
 
 **Key Features:**
