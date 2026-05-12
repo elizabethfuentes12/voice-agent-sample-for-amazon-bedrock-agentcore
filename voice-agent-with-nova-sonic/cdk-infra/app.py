@@ -14,12 +14,12 @@ account = os.getenv("CDK_DEFAULT_ACCOUNT", os.getenv("AWS_ACCOUNT"))
 region = os.getenv("CDK_DEFAULT_REGION", os.getenv("AWS_REGION", "us-east-1"))
 stage = os.getenv("STAGE", "dev")
 
-# Create main stack
+# Create main stack (Nova Sonic version)
 PracticeSpeakingStack(
     app,
-    f"PracticeSpeaking-{stage}",
+    f"PracticeSpeaking-NovaSonic-{stage}",
     env=cdk.Environment(account=account, region=region),
-    description=f"Practice Speaking with Nova Sonic - AgentCore Runtime ({stage})",
+    description=f"Practice Speaking with Nova Sonic - Lambda Streaming ({stage})",
 )
 
 app.synth()

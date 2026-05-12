@@ -15,8 +15,8 @@ from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineTask
 from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContext
-from pipecat.services.cartesia import CartesiaTTSService
-from pipecat.services.deepgram import DeepgramSTTService
+from pipecat.services.whisper import WhisperSTTService
+from pipecat.services.coqui import CoquiTTSService
 from pipecat.transports.services.daily import DailyParams, DailyTransport
 
 from agentcore_service import AgentCoreService
@@ -58,13 +58,12 @@ async def main(
         ),
     ) as transport:
 
-        # 1. STT: Deepgram (streaming transcription)
-        stt = DeepgramSTTService(
-            api_key=os.getenv("DEEPGRAM_API_KEY"),
-            language="en-US",
+        # 1. STT: Whisper (FREE - self-hosted)
+        stt = WhisperSTTService(
+            model="base.en",  # Options: tiny.en, base.en, small.en, medium.en
         )
 
-        # 2. LLM: AgentCore Runtime
+        # 2. LLM: AgentCore Runtime (only paid component)
         agentcore = AgentCoreService(
             runtime_arn=os.getenv("AGENTCORE_RUNTIME_ARN"),
             actor_id=actor_id,
@@ -72,10 +71,10 @@ async def main(
             region=os.getenv("AWS_REGION", "us-east-1"),
         )
 
-        # 3. TTS: Cartesia (low-latency streaming)
-        tts = CartesiaTTSService(
-            api_key=os.getenv("CARTESIA_API_KEY"),
-            voice_id="a0e99841-438c-4a64-b679-ae501e7d6091",  # Barbershop Man
+        # 3. TTS: Coqui (FREE - opensource)
+        tts = CoquiTTSService(
+            voice_id="p335",  # English male voice
+            use_xtts=False,   # Use faster non-XTTS model
         )
 
         # Context aggregator (manages conversation context)

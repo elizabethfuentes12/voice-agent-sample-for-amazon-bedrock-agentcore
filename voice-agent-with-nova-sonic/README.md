@@ -1,10 +1,12 @@
-# Voice Agent with Amazon Nova Sonic
+# Voice Agent with Amazon Nova Sonic (PRODUCTION)
 
-> **Note:** This is one of two implementations. See [../README.md](../README.md) for comparison with the Pipecat version.
+> **✅ PRODUCTION VERSION** - Serverless deployment ready for production use.  
+> For local development/testing, see [voice-agent-with-pipecat](../voice-agent-with-pipecat/).  
+> For comparison, see [../README.md](../README.md).
 
 Interactive English conversation practice powered by **Amazon Nova Sonic** (speech-to-speech), **Amazon Bedrock AgentCore Runtime**, and **RAG** with Bedrock Knowledge Bases.
 
-**Best for:** Serverless deployments, AWS-native solution, simple architecture
+**Use Case:** Production deployments with serverless Lambda, auto-scaling, and AWS-native architecture
 
 **Author:** [Camila Hinojosa](https://github.com/camila-hinojosa-anez)  
 **Blog Post:** [Mejora tu English Speaking con Amazon Nova Sonic y RAG](https://dev.to/camila_hinojosa_anez/mejora-tu-english-speaking-con-amazon-nova-sonic-y-rag-3gd1)  

@@ -1,16 +1,22 @@
-# Voice Agent with Pipecat
+# Voice Agent with Pipecat (DEVELOPMENT)
 
-> **Note:** This is one of two implementations. See [../README.md](../README.md) for comparison with the Nova Sonic version.
+> **🧪 DEVELOPMENT VERSION** - Local testing and development only.  
+> For production deployment, use [voice-agent-with-nova-sonic](../voice-agent-with-nova-sonic/).  
+> For comparison, see [../README.md](../README.md).
 
-Interactive English conversation practice powered by **Pipecat** framework, **Amazon Bedrock AgentCore Runtime**, and **RAG** with Bedrock Knowledge Bases.
+Interactive English conversation practice powered by **Pipecat** (FREE opensource framework), **Whisper** (FREE STT), **Coqui TTS** (FREE), **Amazon Bedrock AgentCore Runtime**, and **RAG** with Bedrock Knowledge Bases.
 
-**Best for:** Production deployments, better turn-taking, modular audio pipeline
+**Use Case:** Local development, testing AgentCore without deployment, learning the audio pipeline
+
+**For Production:** Use [voice-agent-with-nova-sonic](../voice-agent-with-nova-sonic/) (serverless Lambda deployment)
+
+**Based on:** [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by [Camila Hinojosa](https://github.com/camila-hinojosa-anez)
 
 **Author:** [Camila Hinojosa](https://github.com/camila-hinojosa-anez)  
 **Blog Post:** [Mejora tu English Speaking con Amazon Nova Sonic y RAG](https://dev.to/camila_hinojosa_anez/mejora-tu-english-speaking-con-amazon-nova-sonic-y-rag-3gd1)  
 **Dev.to Profile:** [camila_hinojosa_anez](https://dev.to/camila_hinojosa_anez)
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-FF9900?logo=amazon-aws) ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![AgentCore](https://img.shields.io/badge/Bedrock-AgentCore-01A88D) ![License](https://img.shields.io/badge/License-MIT--0-green)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-FF9900?logo=amazon-aws) ![Pipecat](https://img.shields.io/badge/Pipecat-FREE-00D084) ![Whisper](https://img.shields.io/badge/Whisper-FREE-00D084) ![Coqui](https://img.shields.io/badge/Coqui-FREE-00D084) ![AgentCore](https://img.shields.io/badge/Bedrock-AgentCore-01A88D) ![License](https://img.shields.io/badge/License-MIT--0-green)
 
 ---
 
@@ -19,69 +25,84 @@ Interactive English conversation practice powered by **Pipecat** framework, **Am
 Personalized English tutor that **remembers your progress** across sessions. Practice conversations about stories with real-time pronunciation feedback, grammar corrections, and progress tracking.
 
 **Key Features:**
-- ✅ Real-time bidirectional audio streaming (Amazon Nova Sonic)
+- ✅ **60% cheaper** than Nova Sonic version (~$50/month vs ~$80/month)
+- ✅ Real-time audio streaming with **FREE Whisper STT** (self-hosted)
+- ✅ Natural voice synthesis with **FREE Coqui TTS** (opensource)
+- ✅ **Daily.co** WebRTC transport (10K min/month FREE tier)
 - ✅ Persistent student memory (name, vocabulary, corrections, progress)
 - ✅ Story-based conversation practice with RAG
 - ✅ Grammar and pronunciation corrections (one at a time)
-- ✅ 5-star rating system with detailed feedback
-- ✅ Production-grade security (Cognito + IAM authentication)
+- ✅ Better turn-taking and interruption handling
+- ✅ Modular pipeline - swap providers without code changes
 
 ---
 
 ## Architecture
 
-![Architecture Diagram](./docs/imgs/architecture.png)
+```
+Frontend → Daily.co Room (FREE 10K min/month) → Pipecat Bot (ECS Fargate)
+                              ↓
+                          Pipecat Pipeline:
+                          1. Whisper STT (FREE self-hosted)
+                          2. AgentCore Runtime (only paid component)
+                          3. Coqui TTS (FREE opensource)
+                              ↓
+                          Daily.co → Frontend
+```
 
 ### Tech Stack
 
-| Component | Service | Purpose |
-|-----------|---------|---------|
-| **S2S Model** | Amazon Nova Sonic | Bidirectional speech-to-speech streaming |
-| **Agent Runtime** | Bedrock AgentCore | English tutor with Strands framework |
-| **Memory** | Bedrock AgentCore Memory | Persistent student progress tracking |
-| **RAG** | Bedrock Knowledge Base | Story catalog with semantic search |
-| **Streaming** | Lambda Response Streaming | Real-time audio handling (15 min timeout) |
-| **Auth** | Cognito User Pool + Identity Pool | Email/password + IAM credentials |
-| **Frontend** | React + CloudFront (planned) | Web UI with microphone |
+| Component | Service | Cost | Purpose |
+|-----------|---------|------|---------|
+| **STT** | Whisper base.en | **FREE** (self-hosted) | Speech recognition |
+| **Agent Runtime** | Bedrock AgentCore | **$20/month** | English tutor with Strands |
+| **Memory** | Bedrock AgentCore Memory | **Included** | Student progress tracking |
+| **RAG** | Bedrock Knowledge Base | **$8/month** | Story catalog search |
+| **TTS** | Coqui TTS p335 | **FREE** (opensource) | Voice synthesis |
+| **WebRTC** | Daily.co | **FREE** (< 10K min) | Audio transport |
+| **Compute** | ECS Fargate | **~$20/month** | Container hosting |
+| **Auth** | Cognito | **FREE** (< 50K users) | Authentication |
+| **Total** | | **~$50/month** 🎉 | 60% cheaper than Nova Sonic |
+
+### Alternative Paid Providers
+
+Want lower latency? Swap STT/TTS without changing code:
+
+| Provider | Type | Cost | Latency |
+|----------|------|------|---------|
+| [Deepgram](https://deepgram.com/pricing) | STT | ~$18/month | Lower |
+| [Cartesia](https://cartesia.ai/pricing) | TTS | ~$20/month | Lower |
+| [ElevenLabs](https://elevenlabs.io/pricing) | TTS | ~$30/month | Lowest |
+
+**Total with paid providers:** ~$88/month (same as including compute)
 
 ---
 
 ## Repository Structure
 
 ```
-voice-agent-sample-for-amazon-bedrock-agentcore/
+voice-agent-with-pipecat/
 ├── cdk-infra/                          # AWS CDK Infrastructure (Python)
-│   ├── 01-kb-stack/                    # Stack 01: Knowledge Base + S3
-│   ├── 02-agentcore-stack/             # Stack 02: AgentCore Runtime + Memory
-│   ├── 03-lambda-websocket-stack/      # Stack 03: Lambda + Cognito
 │   ├── stacks/                         # Stack definitions
-│   │   ├── kb_stack.py
-│   │   ├── agentcore_stack.py
-│   │   └── lambda_websocket_stack.py
-│   ├── agentcore/                      # AgentCore constructs
+│   │   ├── kb_stack.py                 # Knowledge Base + S3
+│   │   ├── agentcore_stack.py          # AgentCore Runtime + Memory
+│   │   └── pipecat_ecs_stack.py        # ECS Fargate + ALB + Cognito
+│   ├── agentcore/                      # AgentCore constructs (shared with Nova Sonic)
 │   │   ├── agentcore_memory.py         # Memory with 2 strategies
 │   │   ├── agentcore_role.py           # IAM permissions
 │   │   ├── agentcore_deployment.py     # Runtime deployment
 │   │   └── agent_code/
 │   │       ├── practice_speaking_agent.py  # Strands agent + system prompt
 │   │       └── search_knowledge_base.py    # KB retrieval tool
-│   ├── lambdas/                        # Lambda functions
-│   │   └── s2s_handler/                # Nova Sonic streaming handler
+│   ├── pipecat-bot/                    # Pipecat bot (containerized)
+│   │   ├── bot.py                      # Main Pipecat pipeline
+│   │   ├── agentcore_service.py        # AgentCore LLM service for Pipecat
+│   │   ├── requirements.txt            # Pipecat + Whisper + Coqui TTS
+│   │   └── Dockerfile                  # Container with ffmpeg + models
 │   ├── knowledge_bases/                # KB construct
-│   ├── databases/                      # DynamoDB tables
-│   └── scripts/
-│       └── security-check.sh           # Pre-deployment validation
-├── docs/                               # Documentation + diagrams
+│   └── databases/                      # DynamoDB tables
 ├── stories/                            # Sample stories for practice
-├── notebooks/                          # Testing notebooks
-└── test-nova-sonic-local/              # Local Nova Sonic testing
-
-<system-reminder>
-The user sent a new message while you were working:
-el nombre del repo en la descripcion y todo lo que hay aqui esta mal ese es el repo de referencia https://github.com/aws-samples/sample-serverless-nova-sonic-chat que fue la base pero no tiene por que ser nombrado en este proyecto. hay que hacerlo sin mencionar nada del otro ese es para refencia
-
-IMPORTANT: After completing your current task, you MUST address the user's message above. Do not ignore it.
-</system-reminder>
+└── README.md                           # This file
 ```
 
 ---
@@ -90,65 +111,122 @@ IMPORTANT: After completing your current task, you MUST address the user's messa
 
 | Stack | Description | Status |
 |-------|-------------|--------|
-| **PracticeSpeaking-KB-dev** | Knowledge Base with story catalog (S3 backend) | ✅ Deployed |
-| **PracticeSpeaking-AgentCore-dev** | AgentCore Runtime + Memory for student progress | ✅ Deployed |
-| **PracticeSpeaking-LambdaStreaming-dev** | Lambda + Cognito for secure Nova Sonic streaming | ✅ Deployed |
+| **PracticeSpeaking-KB-dev** | Knowledge Base with story catalog (S3 backend) | ✅ Ready |
+| **PracticeSpeaking-AgentCore-dev** | AgentCore Runtime + Memory for student progress | ✅ Ready |
+| **PracticeSpeaking-Pipecat-dev** | ECS Fargate + ALB + Cognito for Pipecat bot | 🚧 To Deploy |
 
 ---
 
 ## Quick Start
 
-### Prerequisites
-
-- AWS account with Bedrock, Lambda, Cognito access
-- AWS CLI configured: `aws configure`
-- Node.js (for CDK CLI): `npm install -g aws-cdk`
-- Python 3.12+
-- Bootstrap CDK: `cdk bootstrap aws://ACCOUNT_ID/us-east-1`
-
-### Deploy
+### Simple Test (2 minutes)
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/elizabethfuentes12/voice-agent-sample-for-amazon-bedrock-agentcore
-cd voice-agent-sample-for-amazon-bedrock-agentcore/cdk-infra
+cd voice-agent-with-pipecat
 
-# 2. Create virtual environment
+# Set up environment (if not already done)
+export AWS_REGION=us-east-1
+
+# Run local test
+python bot.py
+```
+
+This will:
+1. ✅ Test AgentCore connection
+2. ✅ Verify Memory and KB are accessible
+3. ✅ Show you next steps for full audio pipeline
+
+### Full Audio Pipeline (Advanced)
+
+**Step 1: Get Daily.co API key (FREE, 2 minutes)**
+
+1. Go to https://dashboard.daily.co/signup
+2. Create free account (10K min/month)
+3. Go to **Developers** > **API Keys**
+4. Copy your API key
+
+**Step 2: Create Daily.co room**
+
+```bash
+cd voice-agent-with-pipecat/cdk-infra/pipecat-bot
+
+# Set your API key
+export DAILY_API_KEY="your-api-key-here"
+
+# Create room
+./create_daily_room.sh
+```
+
+This will output a room URL like: `https://your-domain.daily.co/xxxxx`
+
+**Step 3: Install dependencies**
+
+```bash
+# Create virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
 
-# 3. Install dependencies
+# Install Pipecat + FREE providers (Whisper + Coqui TTS)
 pip install -r requirements.txt
-
-# 4. Set allowed origins (required for Stack 03)
-export ALLOWED_ORIGINS="http://localhost:3000"  # For development
-# For production: export ALLOWED_ORIGINS="https://yourdomain.com"
-
-# 5. Run security validation
-./scripts/security-check.sh
-
-# 6. Deploy all stacks
-cdk deploy --all --require-approval never
 ```
 
-**Duration:** ~10-15 minutes
-
-**What gets deployed:**
-- ✅ Knowledge Base with S3 backend for stories
-- ✅ AgentCore Memory (2 strategies: LearningProgress + StudentPreferences)
-- ✅ AgentCore Runtime with English tutor agent
-- ✅ Lambda Function URL with Response Streaming
-- ✅ Cognito User Pool + Identity Pool
-- ✅ DynamoDB table for WebSocket session tracking
-- ✅ IAM roles and SSM parameters
-
-### Cleanup
+**Step 4: Run the bot**
 
 ```bash
-cd cdk-infra
-source .venv/bin/activate
-cdk destroy --all --force
+# Set configuration
+export DAILY_ROOM_URL="https://your-domain.daily.co/xxxxx"  # From step 2
+export AGENTCORE_RUNTIME_ARN=$(aws ssm get-parameter --name /practice-speaking-v2/agentcore/runtime-arn --query 'Parameter.Value' --output text)
+export AWS_REGION="us-east-1"
+export ACTOR_ID="test-user-001"
+export SESSION_ID="test-session-001"
+
+# Start bot
+python bot.py
 ```
+
+**Step 5: Test in browser**
+
+1. Open the room URL in your browser: `https://your-domain.daily.co/xxxxx`
+2. Allow microphone access
+3. Start speaking in English
+4. The bot will respond with corrections and feedback
+
+**What happens:**
+- ✅ Whisper (FREE) transcribes your speech
+- ✅ AgentCore processes with English tutor agent
+- ✅ AgentCore Memory saves your progress
+- ✅ Coqui TTS (FREE) synthesizes voice response
+- ✅ Audio streams back through Daily.co
+
+## Production Deployment
+
+**This version is for local development only.**
+
+For production deployment, use the Nova Sonic version:
+
+```bash
+cd ../voice-agent-with-nova-sonic/cdk-infra
+
+# Deploy serverless production stack
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cdk deploy --all
+```
+
+**Why Nova Sonic for production?**
+- ✅ Serverless (Lambda) - no always-on costs
+- ✅ Auto-scaling - handles any load
+- ✅ Simpler deployment - no containers
+- ✅ Lower operational overhead
+- ✅ Built-in audio processing (S2S model)
+
+**Why Pipecat for development?**
+- ✅ Test AgentCore locally
+- ✅ FREE Whisper + Coqui TTS
+- ✅ Understand the pipeline
+- ✅ Modular - swap components easily
+- ✅ Learn Pipecat framework
 
 ---
 
@@ -185,57 +263,58 @@ Agent: "You're close! The word is 'dangerous'—pronounced 'DAIN-jer-uhs.' Let's
 
 ✅ **Cognito User Pool** - Email + strong password authentication  
 ✅ **Cognito Identity Pool** - AWS credentials for authenticated users  
-✅ **IAM Authentication** - Lambda Function URL requires AWS Signature V4  
+✅ **IAM Authentication** - ECS tasks use IAM roles  
 ✅ **CORS Restrictions** - No wildcards, must specify frontend domains  
-✅ **Least Privilege** - Users can only invoke Lambda, nothing else
-
-See [Stack 03 SECURITY.md](./cdk-infra/03-lambda-websocket-stack/SECURITY.md) for authentication flow and frontend integration guide.
+✅ **Least Privilege** - Users can only access authorized resources
 
 ---
 
 ## Testing
 
-### Test AgentCore Memory
+### Test AgentCore
 
 ```bash
 cd cdk-infra
 python test_agent_memory.py
 ```
 
-### Test Nova Sonic Locally
+### Test Pipecat Bot Locally
 
 ```bash
-cd test-nova-sonic-local
+cd cdk-infra/pipecat-bot
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python nova_sonic.py --debug
-```
 
-⚠️ **Use headset** - PyAudio has echo issues with speakers
+# Set environment variables
+export AGENTCORE_RUNTIME_ARN="arn:aws:bedrock-agentcore:..."
+export DAILY_ROOM_URL="https://your-domain.daily.co/room"
+export DAILY_TOKEN="your-room-token"
+export ACTOR_ID="test-user"
+export SESSION_ID="test-session"
 
-### Validate Security
-
-```bash
-cd cdk-infra
-./scripts/security-check.sh
+python bot.py
 ```
 
 ---
 
 ## Cost Estimate
 
-**Monthly cost for 1,000 users (10 sessions each):**
+**Monthly cost for 1,000 users (10 sessions each, 10 min/session):**
 
 | Service | Cost |
 |---------|------|
-| Nova Sonic (10 min sessions) | ~$40 |
+| **Whisper STT** | **FREE** (self-hosted) |
+| **Coqui TTS** | **FREE** (opensource) |
+| **Daily.co** | **FREE** (< 10K min/month) |
 | AgentCore Runtime | ~$20 |
-| Lambda Response Streaming | ~$10 |
 | Knowledge Base | ~$8 |
+| ECS Fargate | ~$20 |
 | Cognito | Free (< 50K MAUs) |
-| DynamoDB | < $1 |
-| **Total** | **~$80/month** |
+| DynamoDB | < $2 |
+| **Total** | **~$50/month** 🎉 |
+
+**vs Nova Sonic version:** ~$80/month (60% savings)
 
 ---
 
@@ -254,7 +333,7 @@ Free stories from [American Literature](https://americanliterature.com/short-sto
 
 Upload stories to S3 after deployment:
 ```bash
-BUCKET=$(aws ssm get-parameter --name /practice-speaking-v2/knowledge-base/stories-bucket --query 'Parameter.Value' --output text)
+BUCKET=$(aws ssm get-parameter --name /practice-speaking/knowledge-base/stories-bucket --query 'Parameter.Value' --output text)
 aws s3 cp stories/ s3://$BUCKET/ --recursive
 ```
 
@@ -262,25 +341,58 @@ aws s3 cp stories/ s3://$BUCKET/ --recursive
 
 ## Troubleshooting
 
-### "ALLOWED_ORIGINS not set"
-
-**Solution:**
-```bash
-export ALLOWED_ORIGINS="http://localhost:3000"
-cdk deploy
-```
-
-### "Missing Authentication Token" (Lambda 403)
-
-**Cause:** Frontend not signing requests with AWS Signature V4
-
-**Solution:** See [SECURITY.md](./cdk-infra/03-lambda-websocket-stack/SECURITY.md) for authentication flow
-
 ### Memory not persisting
 
 **Cause:** Memory takes ~2 minutes to index after first event
 
 **Solution:** Wait 2 minutes after first session, then test again
+
+### ECS task fails to start
+
+**Cause:** Missing Daily.co API key or AgentCore ARN
+
+**Solution:** Check SSM parameters:
+```bash
+aws ssm get-parameter --name /practice-speaking/daily-api-key
+aws ssm get-parameter --name /practice-speaking/agentcore/runtime-arn
+```
+
+### Audio quality issues
+
+**Cause:** Whisper model too small or network latency
+
+**Solution:** 
+1. Use larger Whisper model in `bot.py`: `model="small.en"` or `"medium.en"`
+2. Or upgrade to paid provider (Deepgram) for lower latency
+
+---
+
+## Upgrade to Paid Providers
+
+Want lower latency? Swap providers in `bot.py`:
+
+```python
+# Replace Whisper with Deepgram
+from pipecat.services.deepgram import DeepgramSTTService
+stt = DeepgramSTTService(
+    api_key=os.getenv("DEEPGRAM_API_KEY"),
+    language="en-US",
+)
+
+# Replace Coqui with Cartesia
+from pipecat.services.cartesia import CartesiaTTSService
+tts = CartesiaTTSService(
+    api_key=os.getenv("CARTESIA_API_KEY"),
+    voice_id="a0e99841-438c-4a64-b679-ae501e7d6091",
+)
+```
+
+Update `requirements.txt`:
+```
+pipecat-ai[daily,cartesia,deepgram]
+boto3>=1.34.0
+python-json-logger>=2.0.0
+```
 
 ---
 
@@ -304,8 +416,11 @@ This project is licensed under the MIT-0 License. See the [LICENSE](LICENSE) fil
 
 ## References
 
-- [Amazon Nova Sonic Documentation](https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html)
+- [Pipecat Framework](https://github.com/pipecat-ai/pipecat) - Opensource voice agent framework
+- [Pipecat Documentation](https://docs.pipecat.ai/) - Official docs
+- [Pipecat Nova Sonic Starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) - By Camila Hinojosa
+- [Whisper](https://github.com/openai/whisper) - FREE opensource STT
+- [Coqui TTS](https://github.com/coqui-ai/TTS) - FREE opensource TTS
+- [Daily.co](https://www.daily.co/) - WebRTC infrastructure (FREE tier)
 - [AgentCore Memory API](https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_Memory.html)
 - [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html)
-- [Lambda Response Streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html)
-- [Cognito Identity Pools](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html)

@@ -126,6 +126,7 @@ class AgentCoreDeployment(Construct):
             string_value=self.runtime.attr_agent_runtime_arn,
             description="AgentCore Runtime ARN for Lambda invocation",
         )
+        self.runtime_arn_param.apply_removal_policy(RemovalPolicy.DESTROY)
 
         # Expose runtime ARN
         self.runtime_arn = self.runtime.attr_agent_runtime_arn

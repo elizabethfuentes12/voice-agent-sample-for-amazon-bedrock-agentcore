@@ -73,6 +73,7 @@ class AgentCoreMemory(Construct):
             string_value=self.memory.attr_memory_id,
             description="AgentCore Memory ID",
         )
+        self.memory_id_param.apply_removal_policy(RemovalPolicy.DESTROY)
 
         # Expose memory ARN for IAM permissions
         self.memory_arn = self.memory.attr_memory_arn
