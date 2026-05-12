@@ -1,26 +1,22 @@
 """
 Pipecat Bot for Practice Speaking with AgentCore Integration.
 
-Pipeline: Audio → STT (Transcribe) → AgentCore → TTS (ElevenLabs) → Audio
+Based on: https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter
+Adapted to use AgentCore Runtime instead of Nova Sonic.
+
+Pipeline: Daily.co → Deepgram STT → AgentCore → Cartesia TTS → Daily.co
 """
 import asyncio
 import os
+import sys
 import logging
-from typing import Optional
-
-from aiohttp import web
-import aiohttp_cors
 
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineTask
-from pipecat.frames.frames import (
-    EndFrame,
-    TextFrame,
-    AudioRawFrame,
-)
-from pipecat.services.aws import AWSTranscribeSTTService
-from pipecat.services.elevenlabs import ElevenLabsTTSService
+from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContext
+from pipecat.services.cartesia import CartesiaTTSService
+from pipecat.services.deepgram import DeepgramSTTService
 from pipecat.transports.services.daily import DailyParams, DailyTransport
 
 from agentcore_service import AgentCoreService
@@ -34,177 +30,98 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-class PracticeSpeakingBot:
-    """Voice agent bot with modular pipeline."""
+async def main(
+    room_url: str,
+    token: str,
+    actor_id: str,
+    session_id: str,
+):
+    """
+    Run Practice Speaking bot with Pipecat.
 
-    def __init__(
-        self,
-        agentcore_runtime_arn: str,
-        aws_region: str = "us-east-1",
-        elevenlabs_api_key: Optional[str] = None,
-    ):
-        self.agentcore_runtime_arn = agentcore_runtime_arn
-        self.aws_region = aws_region
-        self.elevenlabs_api_key = elevenlabs_api_key or os.getenv("ELEVENLABS_API_KEY")
+    Args:
+        room_url: Daily.co room URL
+        token: Daily.co room token
+        actor_id: User identifier (for AgentCore Memory)
+        session_id: Session identifier
+    """
+    async with DailyTransport(
+        room_url,
+        token,
+        "Practice Speaking Bot",
+        DailyParams(
+            audio_in_enabled=True,
+            audio_out_enabled=True,
+            vad_enabled=True,
+            vad_analyzer=None,  # Use Daily's built-in VAD
+            transcription_enabled=False,  # We use Deepgram directly
+        ),
+    ) as transport:
 
-        if not self.elevenlabs_api_key:
-            logger.warning("ELEVENLABS_API_KEY not set - TTS will fail")
-
-    async def create_pipeline(
-        self,
-        transport: DailyTransport,
-        actor_id: str,
-        session_id: str,
-    ) -> Pipeline:
-        """
-        Create Pipecat pipeline for voice conversation.
-
-        Pipeline flow:
-        Audio Input → STT → AgentCore → TTS → Audio Output
-        """
-        # 1. STT: Amazon Transcribe (streaming)
-        stt = AWSTranscribeSTTService(
-            region=self.aws_region,
-            language_code="en-US",
+        # 1. STT: Deepgram (streaming transcription)
+        stt = DeepgramSTTService(
+            api_key=os.getenv("DEEPGRAM_API_KEY"),
+            language="en-US",
         )
 
         # 2. LLM: AgentCore Runtime
         agentcore = AgentCoreService(
-            runtime_arn=self.agentcore_runtime_arn,
+            runtime_arn=os.getenv("AGENTCORE_RUNTIME_ARN"),
             actor_id=actor_id,
             session_id=session_id,
-            region=self.aws_region,
+            region=os.getenv("AWS_REGION", "us-east-1"),
         )
 
-        # 3. TTS: ElevenLabs (streaming)
-        tts = ElevenLabsTTSService(
-            api_key=self.elevenlabs_api_key,
-            voice_id="21m00Tcm4TlvDq8ikWAM",  # Rachel voice
-            model="eleven_turbo_v2",
+        # 3. TTS: Cartesia (low-latency streaming)
+        tts = CartesiaTTSService(
+            api_key=os.getenv("CARTESIA_API_KEY"),
+            voice_id="a0e99841-438c-4a64-b679-ae501e7d6091",  # Barbershop Man
         )
+
+        # Context aggregator (manages conversation context)
+        context = OpenAILLMContext()
 
         # Build pipeline
         pipeline = Pipeline([
             transport.input(),   # Audio from user
             stt,                 # Speech → Text
+            context.user(),      # Add to context
             agentcore,           # Text → Response
             tts,                 # Response → Speech
             transport.output(),  # Audio to user
+            context.assistant(), # Save response
         ])
 
-        return pipeline
+        # Create and run task
+        task = PipelineTask(pipeline, params=DailyParams())
 
-    async def run_session(
-        self,
-        room_url: str,
-        actor_id: str,
-        session_id: str,
-    ):
-        """Run a voice conversation session."""
-        logger.info(f"Starting session: actor={actor_id}, session={session_id}")
+        @transport.event_handler("on_first_participant_joined")
+        async def on_first_participant_joined(transport, participant):
+            """Send greeting when user joins."""
+            logger.info(f"Participant joined: {participant['id']}")
+            await task.queue_frames([
+                context.get_context_frame(),
+            ])
 
-        async with DailyTransport(
-            room_url,
-            None,  # No token required for public rooms
-            "Practice Speaking Bot",
-            DailyParams(
-                audio_in_enabled=True,
-                audio_out_enabled=True,
-                vad_enabled=True,  # Voice Activity Detection
-                vad_analyzer=None,  # Use Daily's built-in VAD
-            ),
-        ) as transport:
-            # Create pipeline
-            pipeline = await self.create_pipeline(transport, actor_id, session_id)
+        @transport.event_handler("on_participant_left")
+        async def on_participant_left(transport, participant, reason):
+            """Clean up when user leaves."""
+            logger.info(f"Participant left: {participant['id']}, reason: {reason}")
 
-            # Create task
-            task = PipelineTask(pipeline)
-
-            # Run until completion
-            await task.run()
-
-        logger.info(f"Session ended: {session_id}")
-
-
-# HTTP server for WebSocket connections
-app = web.Application()
-
-
-async def health_check(request):
-    """Health check endpoint."""
-    return web.Response(text="OK")
-
-
-async def websocket_handler(request):
-    """WebSocket endpoint for voice sessions."""
-    ws = web.WebSocketResponse()
-    await ws.prepare(request)
-
-    # Get session parameters
-    actor_id = request.query.get("actor_id")
-    session_id = request.query.get("session_id")
-
-    if not actor_id or not session_id:
-        await ws.send_json({
-            "error": "Missing actor_id or session_id"
-        })
-        await ws.close()
-        return ws
-
-    # Get Daily room URL from query (frontend creates room)
-    room_url = request.query.get("room_url")
-    if not room_url:
-        await ws.send_json({
-            "error": "Missing room_url"
-        })
-        await ws.close()
-        return ws
-
-    # Initialize bot
-    bot = PracticeSpeakingBot(
-        agentcore_runtime_arn=os.getenv("AGENTCORE_RUNTIME_ARN"),
-        aws_region=os.getenv("AWS_REGION", "us-east-1"),
-    )
-
-    try:
-        # Send ready signal
-        await ws.send_json({"status": "ready"})
-
-        # Run session
-        await bot.run_session(room_url, actor_id, session_id)
-
-        # Send complete signal
-        await ws.send_json({"status": "complete"})
-
-    except Exception as e:
-        logger.error(f"Session error: {str(e)}", exc_info=True)
-        await ws.send_json({"error": str(e)})
-
-    finally:
-        await ws.close()
-
-    return ws
-
-
-# Configure routes
-app.router.add_get("/health", health_check)
-app.router.add_get("/ws", websocket_handler)
-
-# Configure CORS
-cors = aiohttp_cors.setup(app, defaults={
-    "*": aiohttp_cors.ResourceOptions(
-        allow_credentials=True,
-        expose_headers="*",
-        allow_headers="*",
-    )
-})
-
-# Apply CORS to all routes
-for route in list(app.router.routes()):
-    cors.add(route)
+        runner = PipelineRunner()
+        await runner.run(task)
 
 
 if __name__ == "__main__":
-    port = int(os.getenv("PORT", "8080"))
-    logger.info(f"Starting Pipecat bot on port {port}")
-    web.run_app(app, host="0.0.0.0", port=port)
+    # Get configuration from environment
+    room_url = os.getenv("DAILY_ROOM_URL")
+    token = os.getenv("DAILY_TOKEN")
+    actor_id = os.getenv("ACTOR_ID", "test-user")
+    session_id = os.getenv("SESSION_ID", "test-session")
+
+    if not room_url:
+        logger.error("DAILY_ROOM_URL not set")
+        sys.exit(1)
+
+    # Run bot
+    asyncio.run(main(room_url, token, actor_id, session_id))

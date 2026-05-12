@@ -50,23 +50,30 @@ Frontend → Lambda Function URL (Response Streaming)
 
 **Best for:** Production applications, better turn-taking, modular audio pipeline
 
+**Based on:** [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by Camila Hinojosa
+
 ```
-Frontend → WebSocket → ECS Fargate (Pipecat Bot)
-                          ↓
-                       Pipecat Pipeline:
-                       1. STT (Transcribe/Deepgram) - audio → text
-                       2. AgentCore Runtime - text → response
-                       3. TTS (ElevenLabs/Cartesia) - response → audio
-                          ↓
-                       Frontend (audio playback)
+Frontend → Daily.co Room → Pipecat Bot (containerized)
+                              ↓
+                          Pipecat Pipeline:
+                          1. STT (Deepgram) - audio → text
+                          2. AgentCore Runtime - text → response
+                          3. TTS (Cartesia) - response → audio
+                              ↓
+                          Daily.co → Frontend
 ```
 
 **Key Features:**
-- ✅ Modular audio pipeline (STT, LLM, TTS separated)
-- ✅ Better turn-taking and interruption handling
-- ✅ Lower latency with streaming TTS
-- ✅ Support for multiple TTS providers (ElevenLabs, Cartesia, Deepgram)
-- ✅ WebRTC support
+- ✅ **Cloud-agnostic**: Pipecat is opensource, works anywhere
+- ✅ **Modular providers**: Swap STT/TTS without changing code
+- ✅ **Daily.co transport**: WebRTC audio with built-in VAD
+- ✅ **Low latency**: Streaming TTS with Cartesia
+- ✅ **Better turn-taking**: Purpose-built for voice conversations
+
+**Supported Providers (mix and match):**
+- **STT**: Deepgram, AssemblyAI, AWS Transcribe, Azure, Google
+- **TTS**: Cartesia, ElevenLabs, PlayHT, Deepgram Aura, Azure
+- **Compute**: ECS, Kubernetes, Fly.io, Railway, Docker (any platform)
 
 ---
 
@@ -132,12 +139,13 @@ cd voice-agent-with-pipecat
 | Component | Nova Sonic Version | Pipecat Version |
 |-----------|-------------------|-----------------|
 | **Audio Framework** | [Nova Sonic](https://aws.amazon.com/bedrock/pricing/) (AWS paid) | [Pipecat](https://github.com/pipecat-ai/pipecat) (free, opensource) |
-| **S2S/STT** | Nova Sonic S2S: ~$40 | [Transcribe Streaming](https://aws.amazon.com/transcribe/pricing/): ~$12 |
-| **TTS** | Included in Nova Sonic | [ElevenLabs](https://elevenlabs.io/pricing): ~$30 |
+| **S2S/STT** | Nova Sonic S2S: ~$40 | [Deepgram](https://deepgram.com/pricing) Nova-2: ~$18 |
+| **TTS** | Included in Nova Sonic | [Cartesia](https://cartesia.ai/pricing) Sonic: ~$20 |
+| **WebRTC** | N/A | [Daily.co](https://www.daily.co/pricing) (free tier 10K min/month) |
 | **Compute** | [Lambda](https://aws.amazon.com/lambda/pricing/): ~$10 | [ECS Fargate](https://aws.amazon.com/fargate/pricing/): ~$20 |
 | **Other** | DynamoDB: < $2 | DynamoDB: < $2 |
-| **Subtotal** | **~$52/month** | **~$64/month** |
-| **Total (with shared)** | **~$80/month** | **~$92/month** |
+| **Subtotal** | **~$52/month** | **~$60/month** |
+| **Total (with shared)** | **~$80/month** | **~$88/month** |
 
 **Key Differences:**
 - **Nova Sonic**: All-in-one S2S service (STT + TTS bundled), simpler deployment
@@ -172,9 +180,12 @@ This project is licensed under the MIT-0 License. See the [LICENSE](LICENSE) fil
 - [Lambda Response Streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html)
 
 ### Pipecat Version
-- [Pipecat Framework](https://github.com/pipecat-ai/pipecat)
-- [Pipecat Documentation](https://docs.pipecat.ai/)
-- [ECS Fargate](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html)
+- [Pipecat Framework](https://github.com/pipecat-ai/pipecat) - Opensource voice agent framework
+- [Pipecat Documentation](https://docs.pipecat.ai/) - Official docs
+- [Pipecat Nova Sonic Starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) - By Camila Hinojosa (basis for this implementation)
+- [Daily.co](https://www.daily.co/) - WebRTC infrastructure
+- [Deepgram](https://deepgram.com/) - STT provider
+- [Cartesia](https://cartesia.ai/) - Low-latency TTS provider
 
 ### Common
 - [AgentCore Memory API](https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_Memory.html)
