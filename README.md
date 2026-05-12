@@ -125,13 +125,19 @@ cd voice-agent-with-pipecat
 
 | Component | Nova Sonic Version | Pipecat Version |
 |-----------|-------------------|-----------------|
-| S2S Model | Nova Sonic: ~$40 | STT (Transcribe): ~$12 |
+| **Framework** | Nova Sonic (AWS paid) | Pipecat (free, opensource) |
+| S2S Model | Nova Sonic: ~$40 | N/A (modular pipeline) |
+| STT | Included in Nova | Transcribe: ~$12 |
 | TTS | Included in Nova | ElevenLabs: ~$30 |
 | Compute | Lambda: ~$10 | ECS Fargate: ~$20 |
 | AgentCore | ~$20 | ~$20 |
 | Knowledge Base | ~$8 | ~$8 |
 | Other (Cognito, DynamoDB) | < $2 | < $2 |
 | **Total** | **~$80/month** | **~$92/month** |
+
+**Key Difference:**
+- **Nova Sonic**: All-in-one S2S service (simpler but less flexible)
+- **Pipecat**: Free framework, pay only for STT/TTS providers you choose
 
 *Note: Costs vary based on actual usage patterns and provider selection*
 
