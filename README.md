@@ -12,12 +12,13 @@ Two implementations of an interactive English conversation practice application 
 
 ## Projects
 
-This repository contains two implementations of the same voice agent application:
+This repository contains three implementations:
 
 | Project | Description | Stack | Purpose |
 |---------|-------------|-------|---------|
-| [voice-agent-with-pipecat](./voice-agent-with-pipecat/) | **DEVELOPMENT** - Local testing using **Pipecat** framework with FREE Whisper + Coqui TTS | ![Pipecat](https://img.shields.io/badge/Pipecat-FREE-00D084) ![Local](https://img.shields.io/badge/Local-Dev-blue) | **Start here** - Test locally first |
-| [voice-agent-with-nova-sonic](./voice-agent-with-nova-sonic/) | **PRODUCTION** - Serverless voice agent using **Amazon Nova Sonic** for bidirectional S2S streaming | ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Production](https://img.shields.io/badge/Production-Ready-green) | Deploy to AWS after testing |
+| [voice-agent-with-pipecat](./voice-agent-with-pipecat/) | **DEVELOPMENT** - Local testing with **AgentCore** (Memory + KB) using FREE Whisper + Coqui TTS | ![Pipecat](https://img.shields.io/badge/Pipecat-FREE-00D084) ![AgentCore](https://img.shields.io/badge/AgentCore-01A88D) ![Local](https://img.shields.io/badge/Local-Dev-blue) | **Start here** - Test locally first |
+| [voice-agent-with-nova-sonic](./voice-agent-with-nova-sonic/) | **PRODUCTION** - Serverless with **AgentCore** (Memory + KB) using **Nova Sonic** S2S | ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![AgentCore](https://img.shields.io/badge/AgentCore-01A88D) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Production](https://img.shields.io/badge/Production-Ready-green) | Deploy to AWS after testing |
+| [voice-agent-with-pipecat-original](./voice-agent-with-pipecat-original/) | **REFERENCE** - Original Pipecat + Nova Sonic by Camila Hinojosa (no AgentCore) | ![Pipecat](https://img.shields.io/badge/Pipecat-FREE-00D084) ![Nova Sonic](https://img.shields.io/badge/Nova%20Sonic-01A88D) ![Reference](https://img.shields.io/badge/Reference-gray) | Learn Pipecat basics |
 
 ### Recommended Workflow
 
@@ -35,6 +36,50 @@ This repository contains two implementations of the same voice agent application
   - ✅ Lower operational overhead
 
 ---
+
+## Visual Comparison
+
+```mermaid
+graph TB
+    subgraph Original["Camila's Original (Reference)"]
+        B1[Browser] --> P1[Pipecat]
+        P1 --> N1[Nova Sonic S2S]
+        N1 --> P1
+        P1 --> B1
+    end
+    
+    subgraph Dev["Development Version (Test Locally)"]
+        B2[Browser] --> P2[Pipecat]
+        P2 --> W[Whisper FREE]
+        W --> AC1[AgentCore]
+        AC1 --> M1[Memory]
+        AC1 --> KB1[Knowledge Base]
+        AC1 --> C[Coqui FREE]
+        C --> P2
+        P2 --> B2
+    end
+    
+    subgraph Prod["Production Version (Deploy)"]
+        B3[Browser] --> L[Lambda]
+        L --> N2[Nova Sonic S2S]
+        N2 --> AC2[AgentCore]
+        AC2 --> M2[Memory]
+        AC2 --> KB2[Knowledge Base]
+        AC2 --> N2
+        N2 --> L
+        L --> B3
+    end
+    
+    style Original fill:#f9f9f9
+    style Dev fill:#e3f2fd
+    style Prod fill:#e8f5e9
+    style N1 fill:#FF9900
+    style N2 fill:#FF9900
+    style W fill:#00D084
+    style C fill:#00D084
+    style AC1 fill:#01A88D
+    style AC2 fill:#01A88D
+```
 
 ## Architecture Comparison
 
