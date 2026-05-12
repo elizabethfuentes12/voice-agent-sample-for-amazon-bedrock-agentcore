@@ -1,0 +1,15 @@
+# Pipecat framework
+pipecat-ai[daily]
+
+# AWS SDK
+boto3>=1.34.0
+
+# WebSocket server
+aiohttp>=3.9.0
+aiohttp-cors>=0.7.0
+
+# Audio processing
+numpy>=1.24.0
+
+# Logging
+python-json-logger>=2.0.0

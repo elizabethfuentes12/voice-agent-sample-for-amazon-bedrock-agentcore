@@ -6,8 +6,6 @@ Interactive English conversation practice powered by **Pipecat** framework, **Am
 
 **Best for:** Production deployments, better turn-taking, modular audio pipeline
 
-🚧 **Status:** In development - migrating from Nova Sonic to Pipecat
-
 **Author:** [Camila Hinojosa](https://github.com/camila-hinojosa-anez)  
 **Blog Post:** [Mejora tu English Speaking con Amazon Nova Sonic y RAG](https://dev.to/camila_hinojosa_anez/mejora-tu-english-speaking-con-amazon-nova-sonic-y-rag-3gd1)  
 **Dev.to Profile:** [camila_hinojosa_anez](https://dev.to/camila_hinojosa_anez)

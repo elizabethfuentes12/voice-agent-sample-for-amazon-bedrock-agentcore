@@ -16,8 +16,8 @@ This repository contains two implementations of the same voice agent application
 
 | Project | Description | Stack | Status |
 |---------|-------------|-------|--------|
-| [voice-agent-with-nova-sonic](./voice-agent-with-nova-sonic/) | Voice agent using **Amazon Nova Sonic** for bidirectional speech-to-speech streaming | ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Cognito](https://img.shields.io/badge/Amazon-Cognito-C7131F) | ✅ Production Ready |
-| [voice-agent-with-pipecat](./voice-agent-with-pipecat/) | Voice agent using **Pipecat** framework for modular audio pipeline with better turn-taking | ![Pipecat](https://img.shields.io/badge/Pipecat-Framework-4A90E2) ![ECS](https://img.shields.io/badge/Amazon-ECS-ED7100) | 🚧 In Development |
+| [voice-agent-with-nova-sonic](./voice-agent-with-nova-sonic/) | Voice agent using **Amazon Nova Sonic** for bidirectional speech-to-speech streaming | ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) | ✅ Ready to Deploy |
+| [voice-agent-with-pipecat](./voice-agent-with-pipecat/) | Voice agent using **Pipecat** framework for modular audio pipeline with better turn-taking | ![Pipecat](https://img.shields.io/badge/Pipecat-Opensource-4A90E2) ![Bedrock](https://img.shields.io/badge/Amazon-Bedrock-01A88D) | ✅ Ready to Deploy |
 
 ---
 
@@ -121,25 +121,29 @@ cd voice-agent-with-pipecat
 
 ## Cost Comparison
 
-**Monthly cost for 1,000 users (10 sessions each, 10 min sessions):**
+**Shared Infrastructure (both versions use the same):**
+- **AgentCore Runtime**: [Pay per request](https://aws.amazon.com/bedrock/pricing/) - ~$20/month (1,000 users × 10 sessions × 10 min)
+- **AgentCore Memory**: [Included](https://aws.amazon.com/bedrock/pricing/) with AgentCore Runtime
+- **Knowledge Base**: [S3 Vectors pricing](https://aws.amazon.com/bedrock/pricing/) - ~$8/month
+- **Cognito**: [Free tier](https://aws.amazon.com/cognito/pricing/) < 50K MAUs - $0
+
+**Variable Costs (per 1,000 users, 10 sessions each, 10 min/session):**
 
 | Component | Nova Sonic Version | Pipecat Version |
 |-----------|-------------------|-----------------|
-| **Framework** | Nova Sonic (AWS paid) | Pipecat (free, opensource) |
-| S2S Model | Nova Sonic: ~$40 | N/A (modular pipeline) |
-| STT | Included in Nova | Transcribe: ~$12 |
-| TTS | Included in Nova | ElevenLabs: ~$30 |
-| Compute | Lambda: ~$10 | ECS Fargate: ~$20 |
-| AgentCore | ~$20 | ~$20 |
-| Knowledge Base | ~$8 | ~$8 |
-| Other (Cognito, DynamoDB) | < $2 | < $2 |
-| **Total** | **~$80/month** | **~$92/month** |
+| **Audio Framework** | [Nova Sonic](https://aws.amazon.com/bedrock/pricing/) (AWS paid) | [Pipecat](https://github.com/pipecat-ai/pipecat) (free, opensource) |
+| **S2S/STT** | Nova Sonic S2S: ~$40 | [Transcribe Streaming](https://aws.amazon.com/transcribe/pricing/): ~$12 |
+| **TTS** | Included in Nova Sonic | [ElevenLabs](https://elevenlabs.io/pricing): ~$30 |
+| **Compute** | [Lambda](https://aws.amazon.com/lambda/pricing/): ~$10 | [ECS Fargate](https://aws.amazon.com/fargate/pricing/): ~$20 |
+| **Other** | DynamoDB: < $2 | DynamoDB: < $2 |
+| **Subtotal** | **~$52/month** | **~$64/month** |
+| **Total (with shared)** | **~$80/month** | **~$92/month** |
 
-**Key Difference:**
-- **Nova Sonic**: All-in-one S2S service (simpler but less flexible)
-- **Pipecat**: Free framework, pay only for STT/TTS providers you choose
+**Key Differences:**
+- **Nova Sonic**: All-in-one S2S service (STT + TTS bundled), simpler deployment
+- **Pipecat**: Free framework, modular pipeline (swap STT/TTS providers), better turn-taking
 
-*Note: Costs vary based on actual usage patterns and provider selection*
+*Note: Actual costs vary based on usage patterns, provider selection, and AWS region. Pricing links above for reference.*
 
 ---
 
