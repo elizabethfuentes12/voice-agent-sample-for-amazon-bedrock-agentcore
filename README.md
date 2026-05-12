@@ -187,6 +187,62 @@ Both implementations share:
 
 ---
 
+## Prerequisites
+
+### Required
+
+- **AWS Account** with access to:
+  - Amazon Bedrock (AgentCore, Nova Sonic)
+  - Lambda, S3, IAM, CloudFormation
+- **AWS CLI** configured with credentials
+  ```bash
+  aws configure
+  # Or use AWS SSO: aws sso login
+  ```
+- **Python 3.12+** installed
+- **Node.js** (for AWS CDK)
+  ```bash
+  npm install -g aws-cdk
+  ```
+- **Git** for cloning the repository
+
+### Optional (for local Pipecat testing)
+
+- **Daily.co account** (FREE tier: 10K min/month)
+- **System dependencies** (macOS):
+  ```bash
+  brew install portaudio ffmpeg
+  ```
+
+### What is AWS CDK?
+
+**AWS CDK (Cloud Development Kit)** is an Infrastructure as Code (IaC) framework that lets you define AWS resources using programming languages like Python.
+
+**Why we use it:**
+- ✅ Define infrastructure in Python (same language as our code)
+- ✅ Type-safe and IDE-friendly
+- ✅ Reusable constructs and patterns
+- ✅ Automatic dependency management between resources
+- ✅ Easy to version control and review
+
+**Basic CDK commands:**
+```bash
+cdk deploy        # Deploy infrastructure to AWS
+cdk destroy       # Delete all resources
+cdk diff          # Show what will change
+cdk synth         # Generate CloudFormation template
+```
+
+**What happens when you run `cdk deploy`:**
+1. CDK synthesizes Python code into CloudFormation templates
+2. CloudFormation creates AWS resources (Lambda, S3, etc.)
+3. Resources are organized into "stacks" for easy management
+4. All resources are tagged and trackable
+
+**Learn more:** [AWS CDK Documentation](https://docs.aws.amazon.com/cdk/)
+
+---
+
 ## Quick Start
 
 ### Step 1: 🧪 Test Locally (Pipecat)
@@ -229,6 +285,27 @@ cdk deploy --all
 - Knowledge Base (if not exists)
 - AgentCore Runtime + Memory (if not exists)
 - Lambda + Nova Sonic (production app)
+
+---
+
+## Cost Considerations
+
+### Development Version (Pipecat)
+- **FREE** - Whisper and Coqui TTS run locally
+- **AWS costs** - Only when deployed resources are used:
+  - AgentCore Runtime: ~$20/month
+  - Knowledge Base: ~$8/month
+  - **Total:** ~$28/month (if infrastructure is deployed)
+
+### Production Version (Nova Sonic)
+- **AWS costs:**
+  - AgentCore Runtime: ~$20/month
+  - Knowledge Base: ~$8/month
+  - Nova Sonic S2S: ~$40/month (for 1,000 users, 10 sessions, 10 min each)
+  - Lambda: ~$10/month
+  - **Total:** ~$78/month
+
+**Note:** Costs are estimates for moderate usage. See [AWS Pricing Calculator](https://calculator.aws/) for detailed estimates.
 
 ---
 
@@ -281,6 +358,65 @@ cdk deploy --all
 - Pipecat can run on any Docker platform: AWS ECS (~$20/month), Fly.io (~$5/month), Railway (~$5/month), or self-hosted (FREE)
 
 *Note: Actual costs vary based on usage patterns, provider selection, and AWS region. Pricing links above for reference.*
+
+---
+
+## Troubleshooting
+
+### CDK Bootstrap Required
+
+**Error:** `Stack could not be deployed because the environment is not bootstrapped`
+
+**Solution:**
+```bash
+cdk bootstrap aws://ACCOUNT-ID/REGION
+# Example: cdk bootstrap aws://123456789012/us-east-1
+```
+
+### AWS Credentials Not Found
+
+**Error:** `Unable to locate credentials`
+
+**Solution:**
+```bash
+# Configure AWS CLI
+aws configure
+
+# Or use AWS SSO
+aws sso login
+```
+
+### Model Access Denied
+
+**Error:** `Access denied to Amazon Bedrock model`
+
+**Solution:**
+1. Go to [AWS Console](https://console.aws.amazon.com/) → Bedrock
+2. Click "Model access" (left sidebar)
+3. Enable access to:
+   - Amazon Nova Sonic (or Nova 2 Sonic)
+   - Claude Sonnet 4 (for AgentCore)
+   - Titan Embeddings V2 (for Knowledge Base)
+
+### CDK Version Mismatch
+
+**Error:** `Cloud assembly schema version mismatch`
+
+**Solution:**
+```bash
+npm install -g aws-cdk@latest
+pip install --upgrade aws-cdk-lib
+```
+
+### Port Already in Use (Pipecat local)
+
+**Error:** `Address already in use: 7860`
+
+**Solution:**
+```bash
+# Find and kill the process
+lsof -ti:7860 | xargs kill -9
+```
 
 ---
 
