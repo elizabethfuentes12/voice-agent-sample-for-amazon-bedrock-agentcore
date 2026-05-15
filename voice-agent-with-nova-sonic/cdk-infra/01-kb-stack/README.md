@@ -6,10 +6,6 @@ Bedrock Knowledge Base with S3 Vectors backend that automatically uploads and in
 
 ---
 
-## Architecture
-
-![Architecture](./imgs/architecture.png)
-
 ## What This Stack Does
 
 Deploys a complete Bedrock Knowledge Base infrastructure with automatic content population:
