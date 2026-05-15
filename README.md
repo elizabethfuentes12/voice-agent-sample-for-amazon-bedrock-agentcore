@@ -25,8 +25,6 @@ Personalized English tutor that **remembers your progress** across sessions. Pra
 
 ## Architecture
 
-![Three-stack serverless architecture diagram: Stack 01 Knowledge Base with S3 and Bedrock, Stack 02 AgentCore Memory, Stack 03 Nova Sonic App with Cognito, Lambda, API Gateway, AppSync, and DynamoDB](./voice-agent-with-nova-sonic/images/architecture-simple.png)
-
 ### Three Independent Stacks
 
 | Stack | Description | Key Services |
