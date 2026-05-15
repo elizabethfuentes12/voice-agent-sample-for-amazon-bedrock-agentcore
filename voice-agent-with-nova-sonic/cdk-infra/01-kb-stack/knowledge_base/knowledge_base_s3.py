@@ -203,8 +203,8 @@ class KnowledgeBaseS3(Construct):
         self.knowledge_base = bedrock.CfnKnowledgeBase(
             self,
             "KnowledgeBase",
-            name="PracticeSpeakingStories",
-            description="Stories and lessons for English speaking practice",
+            name="PracticeSpeakingStoriesV3",
+            description="Stories and lessons for English speaking practice V3",
             role_arn=kb_role.role_arn,
             knowledge_base_configuration=bedrock.CfnKnowledgeBase.KnowledgeBaseConfigurationProperty(
                 type="VECTOR",
@@ -235,8 +235,8 @@ class KnowledgeBaseS3(Construct):
             self,
             "DataSource",
             knowledge_base_id=self.knowledge_base.attr_knowledge_base_id,
-            name="StoriesDataSource",
-            description="S3 bucket with stories and lessons",
+            name="StoriesDataSourceV3",
+            description="S3 bucket with stories and lessons V3",
             data_source_configuration=bedrock.CfnDataSource.DataSourceConfigurationProperty(
                 type="S3",
                 s3_configuration=bedrock.CfnDataSource.S3DataSourceConfigurationProperty(
@@ -309,7 +309,7 @@ class KnowledgeBaseS3(Construct):
         self.kb_id_param = ssm.StringParameter(
             self,
             "KBIdParam",
-            parameter_name="/practice-speaking-v2/knowledge-base/kb-id",
+            parameter_name="/practice-speaking-v3/knowledge-base/kb-id",
             string_value=self.knowledge_base.attr_knowledge_base_id,
             description="Knowledge Base ID",
         )
@@ -319,7 +319,7 @@ class KnowledgeBaseS3(Construct):
         self.stories_bucket_param = ssm.StringParameter(
             self,
             "StoriesBucketParam",
-            parameter_name="/practice-speaking-v2/knowledge-base/stories-bucket",
+            parameter_name="/practice-speaking-v3/knowledge-base/stories-bucket",
             string_value=self.stories_bucket.bucket_name,
             description="S3 bucket for stories",
         )
@@ -329,7 +329,7 @@ class KnowledgeBaseS3(Construct):
         self.vectors_bucket_param = ssm.StringParameter(
             self,
             "VectorsBucketParam",
-            parameter_name="/practice-speaking-v2/knowledge-base/vectors-bucket",
+            parameter_name="/practice-speaking-v3/knowledge-base/vectors-bucket",
             string_value=vector_bucket_name,
             description="S3 Vector Bucket name",
         )

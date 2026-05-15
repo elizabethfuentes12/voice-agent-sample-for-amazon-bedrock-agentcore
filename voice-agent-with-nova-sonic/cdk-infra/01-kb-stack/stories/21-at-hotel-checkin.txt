@@ -1,0 +1,34 @@
+Checking Into a Hotel
+
+Guest: "Hello, I have a reservation under the name Smith."
+
+Receptionist: "Welcome! Let me check... Yes, Mr. Smith, I have you here for three nights in a double room."
+
+Guest: "That's correct. Does the room have a view?"
+
+Receptionist: "Yes, it overlooks the garden. Your room is on the third floor."
+
+Guest: "Perfect! What time is breakfast?"
+
+Receptionist: "Breakfast is served from 7 to 10 AM in the dining room."
+
+Guest: "And check-out time?"
+
+Receptionist: "Check-out is at 11 AM, but we can store your luggage if needed."
+
+---
+
+VOCABULARY:
+- reservation: booking
+- double room: room with one large bed for two people
+- overlook: have a view of
+- dining room: restaurant area in hotel
+- check-out: when you leave the hotel
+- luggage: bags and suitcases
+
+USEFUL HOTEL PHRASES:
+- "I have a reservation"
+- "Is breakfast included?"
+- "Do you have WiFi?"
+- "Could I have a wake-up call at 7 AM?"
+- "Where is the elevator?"

@@ -1,0 +1,64 @@
+Word Stress in English
+
+**Why stress matters:**
+Stress can change meaning:
+- RECORD (noun) vs. reCORD (verb)
+- PRESENT (noun/adjective) vs. preSENT (verb)
+
+**2-syllable words:**
+
+Most nouns: stress FIRST syllable
+- TAble, PENcil, WINdow, DOCtor
+
+Most verbs: stress SECOND syllable
+- beLIEVE, forGET, beGIN, arRIVE
+
+**3-syllable words:**
+
+Words ending in -tion, -sion: stress BEFORE suffix
+- informaTION, decISion, attentION
+
+Words ending in -ic: stress BEFORE suffix
+- econoMIC, acadeMIC, scientIFIC
+
+**Common patterns:**
+
+-ity: stress before -ity
+- univers
+
+ity, responsiBILity
+
+-ology: stress before -ology
+- psyCHOLogy, techNOLogy
+
+**Practice words by syllable count:**
+
+2 syllables:
+- HOtel (exception - stress second)
+- PHOto, VIdeo, MUsic (first)
+
+3 syllables:
+- IMportant, INteresting, DIfficult (first)
+- comPUter, toMOrrow, reLAtion (second)
+- voluntEER, engineER (third)
+
+4+ syllables:
+- commuNIcation, photogRAPHy
+- univerSIty, posSIbility
+
+**Pronunciation drill:**
+Mark the stressed syllable with CAPS:
+1. photograph → PHOtograph
+2. photographer → phoTOgrapher
+3. photographic → photoGRAphic
+
+Notice how stress moves!
+
+PRACTICE:
+Where's the stress?
+1. develop
+2. development
+3. technology
+4. important
+
+ANSWERS: 1. deVElop 2. deVElopment 3. techNOLogy 4. imPORtant

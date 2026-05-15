@@ -1,6 +1,6 @@
-# Stack 02 - AgentCore Runtime + Memory
+# Stack 02 - AgentCore Memory
 
-Bedrock AgentCore Runtime with persistent Memory for personalized English learning. Deploys serverless agent compute, 2 memory strategies (LearningProgress + StudentPreferences), and automatic Knowledge Base integration. Includes Strands-based agent code with teaching pedagogy system prompt.
+Bedrock AgentCore Memory with 2 strategies for personalized English learning: SemanticMemoryStrategy for learning progress and UserPreferenceMemoryStrategy for student preferences. Memory is used by the Nova Sonic app (Stack 03) to maintain conversation context across sessions.
 
 ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-orange) ![Python](https://img.shields.io/badge/Python-3.11-blue) ![AgentCore](https://img.shields.io/badge/Amazon%20Bedrock-AgentCore-green) ![Strands](https://img.shields.io/badge/Strands-Agent-purple)
 
@@ -12,17 +12,15 @@ Bedrock AgentCore Runtime with persistent Memory for personalized English learni
 
 ## What This Stack Does
 
-Deploys a complete AgentCore infrastructure with persistent memory and agent runtime:
+Deploys AgentCore Memory with two strategies for persistent student data:
 
 - **AgentCore Memory** with 2 strategies (semantic + user preference)
-- **AgentCore Runtime** with Strands-based agent code
-- **Automatic KB integration** reads KB ID from SSM (Stack 01)
-- **IAM roles** with Memory, KB, and Bedrock permissions
-- **DynamoDB table** for WebSocket session tracking
-- **System prompt** with English teacher pedagogy
-- **SSM parameters** for cross-stack communication
+- **SemanticMemoryStrategy** - Stores learning progress, stories completed, vocabulary, corrections
+- **UserPreferenceMemoryStrategy** - Stores student name, level, goals, preferences
+- **Namespace isolation** - Each student's data stored separately by Cognito sub
+- **SSM parameters** exported for Stack 03 to consume
 
-Perfect for building a personalized conversational AI tutor that remembers student progress across sessions.
+Perfect for maintaining conversation context across sessions in voice-based learning applications.
 
 ---
 
@@ -31,12 +29,10 @@ Perfect for building a personalized conversational AI tutor that remembers stude
 | Metric | Value |
 |--------|-------|
 | **Memory Strategies** | 2 (LearningProgress + StudentPreferences) |
-| **Runtime Type** | Serverless (AgentCore) |
-| **Deployment Time** | ~3 minutes |
-| **Memory Expiry** | 3 days |
-| **Agent Model** | Claude Sonnet 4 (us.anthropic.claude-sonnet-4-20250514-v1:0) |
-| **Session Timeout** | 15 minutes idle / 8 hours max |
-| **Cost** | <$5/month (runtime + memory) |
+| **Deployment Time** | ~2 minutes |
+| **Memory Expiry** | Never (persists indefinitely) |
+| **Indexing Delay** | ~2 minutes after first save |
+| **Cost** | < $1/month (memory only) |
 
 **Memory Capabilities:**
 ```
@@ -60,118 +56,38 @@ StudentPreferences (user preference):
 ### Prerequisites
 
 - AWS account with Bedrock AgentCore access
-- **Stack 01 (Knowledge Base) deployed first**
 - AWS CDK CLI: `npm install -g aws-cdk`
-- Python 3.11+
+- Python 3.12+
 - AWS credentials configured
 
 ### Deploy
 
 ```bash
-# 1. Verify Stack 01 is deployed
-aws ssm get-parameter --name /practice-speaking-v2/knowledge-base/kb-id
-
-# 2. Navigate to stack directory
 cd 02-agentcore-stack
-
-# 3. Create virtual environment
 python3 -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# 4. Install dependencies
+source .venv/bin/activate
 pip install -r requirements.txt
-
-# 5. Deploy stack
-cdk deploy --require-approval never
-
-# 6. Get outputs
-# Output: PracticeSpeaking-AgentCore-dev.MemoryId = abc123
-# Output: PracticeSpeaking-AgentCore-dev.AgentRuntimeArn = arn:aws:...
-```
-
-### Post-Deployment: Get Memory Strategy IDs
-
-Memory strategies are created automatically during deployment, but their IDs are only available after creation. Retrieve them and redeploy to configure the agent:
-
-```bash
-# Get Memory ID from SSM
-MEMORY_ID=$(aws ssm get-parameter \
-  --name /practice-speaking-v2/agentcore/memory-id \
-  --query 'Parameter.Value' \
-  --output text)
-
-# List memory records to discover strategy IDs
-aws bedrock-agentcore list-memory-records \
-  --memory-id $MEMORY_ID \
-  --namespace "/strategies/" \
-  --region us-east-1
-```
-
-Strategy IDs will appear in the namespace paths (format: `LearningProgress-Af6i7o6Ytb`, `StudentPreferences-u6l3jk4mFs`).
-
-**Redeploy with Strategy IDs:**
-
-```bash
-# Set environment variables with your actual strategy IDs
-export FACTS_STRATEGY_ID="LearningProgress-Af6i7o6Ytb"  # Replace with yours
-export PREFERENCES_STRATEGY_ID="StudentPreferences-u6l3jk4mFs"  # Replace with yours
-export KB_ID="30EAQWDTTE"  # From SSM: /practice-speaking-v2/knowledge-base/kb-id
-export MODEL_ID="us.anthropic.claude-sonnet-4-20250514-v1:0"
-
-# Redeploy to update Runtime environment variables
 cdk deploy
 ```
 
-This ensures the agent can retrieve and store memories correctly.
+**Output:** Memory ID saved to SSM Parameter Store (`/practice-speaking-v2/agentcore/memory-id`)
 
-### Test the Agent
+### Test the Memory
 
-Use the provided test scripts in the parent directory:
+Memory is tested automatically by Stack 03 (Nova Sonic App). After deploying Stack 03:
+
+1. Sign up and log in to the app
+2. Start a voice chat and introduce yourself (e.g., "My name is Maria")
+3. Wait 2 minutes for memory indexing
+4. Start a new session
+5. Nova should remember your name
+
+Alternatively, test memory integration directly:
 
 ```bash
-# Test basic invocation (single message)
-python ../test_agent_streaming.py
-
-# Test multi-turn conversation with corrections
-python ../test_agent_memory.py
-
-# Test returning user memory (run after first test + 2-minute wait)
-python ../test_returning_user_now.py
-```
-
-**Expected behavior:**
-- ✅ Agent responds as friendly English teacher
-- ✅ Gives pronunciation corrections one at a time
-- ✅ Provides 5-star rating at session end
-- ✅ Remembers student name (Maria)
-- ✅ **Memory persists after ~2 minutes** (indexing delay)
-
-**Verify memory records:**
-```bash
-MEMORY_ID=$(aws ssm get-parameter \
-  --name /practice-speaking-v2/agentcore/memory-id \
-  --query 'Parameter.Value' \
-  --output text)
-
-# Check LearningProgress memories
-aws bedrock-agentcore list-memory-records \
-  --memory-id $MEMORY_ID \
-  --namespace "/strategies/LearningProgress-XXXXX/actors/test-user-maria-001/" \
-  --region us-east-1
-
-# Check StudentPreferences memories
-aws bedrock-agentcore list-memory-records \
-  --memory-id $MEMORY_ID \
-  --namespace "/strategies/StudentPreferences-XXXXX/actors/test-user-maria-001/" \
-  --region us-east-1
-```
-
-**Check CloudWatch Logs:**
-```bash
-aws logs tail /aws/bedrock-agentcore/runtimes/PracticeSpeakingAgent-XXXXX-DEFAULT \
-  --since 10m \
-  --format short \
-  --region us-east-1
+cd ../03-serverless-nova-sonic-app/app
+npm install
+npx tsx test-memory-integration.ts
 ```
 
 ---

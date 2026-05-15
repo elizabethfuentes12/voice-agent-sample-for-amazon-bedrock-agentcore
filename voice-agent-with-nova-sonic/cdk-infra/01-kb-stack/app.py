@@ -18,9 +18,9 @@ stage = os.getenv("STAGE", "dev")
 # Create Knowledge Base stack
 KnowledgeBaseStack(
     app,
-    f"PracticeSpeaking-KB-{stage}",
+    f"PracticeSpeakingV3-KB-{stage}",
     env=cdk.Environment(account=account, region=region),
-    description=f"Practice Speaking - Knowledge Base with S3 Vectors ({stage})",
+    description=f"Practice Speaking V3 - Knowledge Base with S3 Vectors ({stage})",
 )
 
 app.synth()

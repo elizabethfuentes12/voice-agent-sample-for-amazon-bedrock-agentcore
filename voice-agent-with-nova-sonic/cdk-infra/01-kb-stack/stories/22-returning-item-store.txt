@@ -1,0 +1,38 @@
+Returning an Item to a Store
+
+Customer: "Hi, I'd like to return this shirt."
+
+Staff: "Do you have the receipt?"
+
+Customer: "Yes, here it is. I bought it last week."
+
+Staff: "What's the reason for the return?"
+
+Customer: "It doesn't fit. It's too small."
+
+Staff: "Would you like to exchange it for a different size or get a refund?"
+
+Customer: "I'd like to exchange it for a large, please."
+
+Staff: "Let me check if we have it in stock... Yes, here's a large. Would you like to try it on?"
+
+Customer: "Yes, thank you!"
+
+(After trying it on)
+
+Customer: "This fits perfectly! Thank you for your help."
+
+---
+
+VOCABULARY:
+- return: bring back for money or exchange
+- receipt: paper proof of purchase
+- exchange: swap for something else
+- refund: get your money back
+- in stock: available in the store
+
+USEFUL PHRASES:
+- "I'd like to return/exchange this"
+- "It doesn't fit/work"
+- "Do I need a receipt?"
+- "Can I get store credit instead?"

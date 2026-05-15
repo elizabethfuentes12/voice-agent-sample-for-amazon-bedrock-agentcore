@@ -16,62 +16,34 @@
 
 ---
 
-## Current Status (2026-05-11)
+## Current Status
 
-### ✅ Deployed
+### ✅ Three Independent Stacks
 
 **Stack 01 (Knowledge Base):**
-- KB ID: `30EAQWDTTE`
-- Stories bucket ready for content upload
+- Bedrock Knowledge Base with 34 English learning stories
+- S3 bucket for story storage
 - S3 Vectors for economical vector storage
 
-**Stack 02 (AgentCore):**
-- Runtime ARN: `arn:aws:bedrock-agentcore:us-east-1:222634367169:runtime/PracticeSpeakingAgent-ct53OkB3WA`
-- Memory ID: `PracticeSpeakingMemoryV2-SrViXnAs8i`
-- Strategy IDs:
-  - Facts: `LearningProgress-Af6i7o6Ytb`
-  - Preferences: `StudentPreferences-u6l3jk4mFs`
-- Model: `us.anthropic.claude-sonnet-4-20250514-v1:0`
+**Stack 02 (AgentCore Memory):**
+- Memory with two strategies (SemanticMemoryStrategy + UserPreferenceMemoryStrategy)
+- Persists student progress across sessions
+- Model: Claude Sonnet 4
 
-**Testing:**
-- ✅ Agent working (returns 200 status)
-- ✅ Memory persists after ~2 min indexing delay
-- ✅ Agent remembers student name and preferences
-
-### 🚧 Ready to Deploy (PRODUCTION-READY SECURITY)
-
-**Stack 03 (Lambda + Cognito):**
-- ✅ Cognito User Pool + Identity Pool for authentication
-- ✅ IAM authentication on Lambda Function URL (AWS Signature V4)
-- ✅ CORS restricted to specific domains (no wildcards)
-- ✅ Strong password policy enforced
-- ✅ Lambda Function URL with Response Streaming
-
-**To Deploy:**
-```bash
-# Run security validation first
-cd cdk-infra
-./scripts/security-check.sh
-
-# Set allowed origins (REQUIRED)
-export ALLOWED_ORIGINS="https://yourdomain.com"
-# For local development:
-export ALLOWED_ORIGINS="http://localhost:3000"
-
-# Deploy
-cd 03-lambda-websocket-stack
-source .venv/bin/activate
-pip install -r requirements.txt
-cdk deploy
-```
-
-### 📋 TODO
-
-**Stack 04 (Frontend):**
-- React app with audio recording
+**Stack 03 (Serverless Nova Sonic App):**
 - Cognito authentication
-- WebSocket/HTTP streaming client
-- Story selection UI
+- API Gateway HTTP API + Lambda (Next.js)
+- AgentCore Runtime
+- Amazon Bedrock Nova Sonic (S2S)
+- AppSync Events (real-time)
+- DynamoDB (session history)
+
+### 🚀 Deployment
+
+See each stack's README for deployment instructions:
+- [Stack 01: Knowledge Base](./cdk-infra/01-kb-stack/README.md)
+- [Stack 02: AgentCore Memory](./cdk-infra/02-agentcore-stack/README.md)
+- [Stack 03: Nova Sonic App](./cdk-infra/03-serverless-nova-sonic-app/README.md)
 
 ---
 

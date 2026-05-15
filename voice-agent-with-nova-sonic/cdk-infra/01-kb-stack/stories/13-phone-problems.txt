@@ -1,0 +1,51 @@
+Phone Problems
+
+Customer: "Hello, I'm having problems with my phone. It won't turn on."
+
+Tech Support: "I'm sorry to hear that. Let's try to fix it. First, can you try holding the power button for 10 seconds?"
+
+Customer: "Okay, I'm doing that now... Nothing's happening."
+
+Tech Support: "Is the phone charged? Try plugging it in for a few minutes."
+
+Customer: "Oh! I think the battery might be dead. Let me charge it."
+
+After 5 minutes...
+
+Customer: "It's working now! Thank you so much!"
+
+Tech Support: "Great! To prevent this, make sure to charge your phone when it reaches 20%."
+
+Customer: "I will! One more question - my phone is very slow. What can I do?"
+
+Tech Support: "Try clearing the cache and closing apps you're not using. Also, delete old photos to free up space."
+
+Customer: "Perfect! Thank you for your help!"
+
+---
+
+VOCABULARY:
+- turn on: start/power up
+- tech support: technical help service
+- power button: button to start device
+- charged: has battery power
+- battery: power source in devices
+- cache: temporary stored data
+- free up space: delete things to make room
+
+TECH PROBLEM PHRASES:
+- "It won't turn on/charge/connect"
+- "It's frozen" (not responding)
+- "It keeps crashing" (stops working)
+- "It's running slowly"
+- "I can't connect to WiFi"
+
+ASKING FOR HELP:
+- "Can you help me with...?"
+- "How do I...?"
+- "What should I do when...?"
+- "Is there a way to...?"
+
+DISCUSSION QUESTIONS:
+1. What tech problems frustrate you most?
+2. Do you prefer fixing problems yourself or calling support?

@@ -1,0 +1,199 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="24.0.0">
+  <diagram name="Student Flow" id="flow-diagram">
+    <mxGraphModel dx="2000" dy="1400" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1400" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Practice Speaking - Student Flow&lt;/h1&gt;&lt;p style=&quot;font-size: 16px;&quot;&gt;Conceptual view of how students interact with the voice conversation app&lt;/p&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;spacing=15;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="80" y="-100" width="1240" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Student -->
+        <mxCell id="student" value="Student" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="100" y="80" width="180" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Authentication -->
+        <mxCell id="auth" value="Authentication&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;(Assigns unique Student ID)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="380" y="80" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Voice Chat Session Container -->
+        <mxCell id="session_container" value="Voice Chat Session" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#FF6F00;strokeWidth=4;dashed=1;fontSize=22;fontStyle=1;fontColor=#FF6F00;verticalAlign=top;align=center;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="80" y="250" width="1240" height="600" as="geometry" />
+        </mxCell>
+
+        <!-- Row 1: Audio Input -->
+        <mxCell id="audio_capture" value="Audio Capture&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;(Microphone)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="120" y="320" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="speech_recog" value="Speech Recognition&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;(Audio → Text)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="400" y="320" width="240" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="text_input" value="Text Input&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;(Student's message)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="720" y="320" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Row 2: AI Agent and Databases -->
+        <mxCell id="memory_db" value="Memory Database&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;• Name&lt;br&gt;• Progress&lt;br&gt;• Vocabulary&lt;br&gt;• Corrections&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="120" y="520" width="220" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai_agent" value="AI Teacher Agent&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;(Decides • Generates • Teaches)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE0B2;strokeColor=#E65100;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="450" y="520" width="280" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="story_catalog" value="Story Catalog&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;• Stories&lt;br&gt;• Grammar&lt;br&gt;• Pronunciation&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F7FA;strokeColor=#0097A7;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="840" y="520" width="220" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Row 3: Audio Output -->
+        <mxCell id="text_output" value="Text Output&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;(Agent's response)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="360" y="740" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="speech_synth" value="Speech Synthesis&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;(Text → Audio)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="640" y="740" width="240" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="audio_output" value="Audio Output&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;(Speakers)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="960" y="740" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Session End -->
+        <mxCell id="session_end" value="Session End&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;Progress Saved to Memory&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="450" y="950" width="280" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Next Session -->
+        <mxCell id="next_session" value="Next Session: Agent Remembers!&lt;div style=&quot;font-size: 16px; font-weight: normal;&quot;&gt;&quot;Welcome back, Maria!&lt;br&gt;Last time you practiced Story X.&lt;br&gt;Ready to continue?&quot;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=3;fontColor=#333333;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="360" y="1100" width="460" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Edges - carefully routed to avoid overlaps -->
+
+        <!-- Student → Auth -->
+        <mxCell id="e1" value="1. Opens app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1976D2;strokeWidth=3;flowAnimation=1;fontSize=16;fontColor=#1976D2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="student" target="auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Auth → Audio Capture -->
+        <mxCell id="e2" value="2. Start Chat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1976D2;strokeWidth=3;flowAnimation=1;fontSize=16;fontColor=#1976D2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth" target="audio_capture">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="220" />
+              <mxPoint x="220" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Audio Capture → Speech Recognition -->
+        <mxCell id="e3" value="3. Student speaks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F9A825;strokeWidth=3;flowAnimation=1;fontSize=16;fontColor=#F9A825;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="audio_capture" target="speech_recog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Speech Recognition → Text Input -->
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F9A825;strokeWidth=3;flowAnimation=1;" edge="1" parent="1" source="speech_recog" target="text_input">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Text Input → AI Agent -->
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E65100;strokeWidth=3;flowAnimation=1;" edge="1" parent="1" source="text_input" target="ai_agent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="450" />
+              <mxPoint x="590" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Memory → AI Agent -->
+        <mxCell id="e6" value="Checks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2E7D32;strokeWidth=3;flowAnimation=1;fontSize=16;fontColor=#2E7D32;labelBackgroundColor=#ffffff;startArrow=classic;startFill=1;" edge="1" parent="1" source="memory_db" target="ai_agent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Stories → AI Agent -->
+        <mxCell id="e7" value="Searches" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0097A7;strokeWidth=3;flowAnimation=1;fontSize=16;fontColor=#0097A7;labelBackgroundColor=#ffffff;startArrow=classic;startFill=1;" edge="1" parent="1" source="story_catalog" target="ai_agent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- AI Agent → Text Output -->
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#E65100;strokeWidth=3;flowAnimation=1;" edge="1" parent="1" source="ai_agent" target="text_output">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590" y="700" />
+              <mxPoint x="460" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Text Output → Speech Synthesis -->
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F9A825;strokeWidth=3;flowAnimation=1;" edge="1" parent="1" source="text_output" target="speech_synth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Speech Synthesis → Audio Output -->
+        <mxCell id="e10" value="4. Student hears" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F9A825;strokeWidth=3;flowAnimation=1;fontSize=16;fontColor=#F9A825;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="speech_synth" target="audio_output">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Session Container → Session End -->
+        <mxCell id="e11" value="5. Session ends" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2E7D32;strokeWidth=3;flowAnimation=1;fontSize=16;fontColor=#2E7D32;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="session_container" target="session_end">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="850" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Session End → Next Session -->
+        <mxCell id="e12" value="Later..." style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2E7D32;strokeWidth=3;flowAnimation=1;fontSize=16;fontColor=#2E7D32;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="session_end" target="next_session">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend_title" value="Flow Components" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=20;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="80" y="1280" width="200" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg1_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1330" width="40" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1_text" value="Student / Authentication" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="130" y="1330" width="200" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg2_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="350" y="1330" width="40" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2_text" value="Audio Processing" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="400" y="1330" width="200" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg3_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE0B2;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1330" width="40" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg3_text" value="AI Agent" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="670" y="1330" width="120" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg4_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="1330" width="40" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg4_text" value="Memory" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="860" y="1330" width="120" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg5_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F7FA;strokeColor=#0097A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="1330" width="40" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg5_text" value="Story Catalog" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="1330" width="150" height="30" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

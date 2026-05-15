@@ -4,7 +4,7 @@ AWS CDK infrastructure for English conversation practice with Amazon Nova Sonic,
 
 ## Architecture
 
-![Architecture](../docs/imgs/architecture.png)
+![Architecture](../images/architecture.jpg)
 
 ---
 
@@ -13,8 +13,8 @@ AWS CDK infrastructure for English conversation practice with Amazon Nova Sonic,
 | Stack | Description | Services |
 |-------|-------------|----------|
 | [01-kb-stack/](./01-kb-stack/) | Knowledge Base with S3 for story catalog | ![Bedrock](https://img.shields.io/badge/Amazon-Bedrock-01A88D) ![S3](https://img.shields.io/badge/Amazon-S3-3F8624) |
-| [02-agentcore-stack/](./02-agentcore-stack/) | AgentCore Runtime + Memory | ![Bedrock](https://img.shields.io/badge/Amazon-Bedrock-01A88D) ![IAM](https://img.shields.io/badge/AWS-IAM-DD344C) |
-| [03-lambda-websocket-stack/](./03-lambda-websocket-stack/) | Lambda + Cognito for secure streaming | ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Cognito](https://img.shields.io/badge/Amazon-Cognito-C7131F) |
+| [02-agentcore-stack/](./02-agentcore-stack/) | AgentCore Memory (persistent student progress) | ![Bedrock](https://img.shields.io/badge/Amazon-Bedrock-01A88D) |
+| [03-serverless-nova-sonic-app/](./03-serverless-nova-sonic-app/) | Complete serverless voice app | ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Cognito](https://img.shields.io/badge/Amazon-Cognito-C7131F) ![AppSync](https://img.shields.io/badge/AWS-AppSync-E7157B) |
 
 ---
 
@@ -67,18 +67,12 @@ cdk deploy --all --require-approval never
 **Duration**: ~10-15 minutes
 
 **What gets deployed:**
-- ✅ **DynamoDB** - WebSocket connection tracking (temporary)
-- ✅ **Knowledge Base** - Story recommendations with S3 backend
-- ✅ **AgentCore Memory** - Student progress tracking (persistent)
-- ✅ **AgentCore Runtime** - English tutor agent with Strands
-- ✅ **Cognito** - User authentication (Stack 03)
-- ✅ **Lambda** - Nova Sonic streaming handler with IAM auth (Stack 03)
+- ✅ **Knowledge Base** (Stack 01) - Story recommendations with S3 backend
+- ✅ **AgentCore Memory** (Stack 02) - Persistent student progress tracking
+- ✅ **Nova Sonic App** (Stack 03) - Complete serverless voice app with Cognito, Lambda, AgentCore Runtime, AppSync, DynamoDB
 
-**Configuration is automatic:**
-- Memory Strategy IDs fetched via Custom Resource
-- KB ID passed via SSM parameters
-- IAM permissions configured automatically
-- No manual post-deployment steps required
+**Stack 03 Deployment:**
+See [03-serverless-nova-sonic-app/README.md](./03-serverless-nova-sonic-app/README.md) for detailed deployment instructions.
 
 ---
 
@@ -106,23 +100,15 @@ pip install -r requirements.txt
 cdk deploy
 ```
 
-### Stack 03: Lambda + Cognito
+### Stack 03: Nova Sonic App
 
 ```bash
-cd 03-lambda-websocket-stack
-source .venv/bin/activate
-pip install -r requirements.txt
-
-# Set allowed origins (REQUIRED)
-export ALLOWED_ORIGINS="https://yourdomain.com"
-# For local development:
-export ALLOWED_ORIGINS="http://localhost:3000"
-
-# Validate security before deploy
-../scripts/security-check.sh
-
-cdk deploy
+cd 03-serverless-nova-sonic-app/cdk
+npm ci
+cdk deploy --require-approval never
 ```
+
+See [03-serverless-nova-sonic-app/README.md](./03-serverless-nova-sonic-app/README.md) for complete deployment instructions and configuration options.
 
 ---
 
@@ -148,55 +134,38 @@ cdk destroy --all --force
 
 ## Stack Outputs
 
-After deployment, retrieve configuration:
+After deployment, Stack 03 automatically discovers the deployed resources from Stack 01 and 02 via SSM Parameter Store. You only need the API Gateway URL from Stack 03 output:
 
 ```bash
-# Lambda Function URL (requires IAM auth)
-aws ssm get-parameter \
-  --name /practice-speaking/lambda/function-url \
-  --query 'Parameter.Value' \
-  --output text
-
-# Cognito User Pool ID
-aws ssm get-parameter \
-  --name /practice-speaking/cognito/user-pool-id \
-  --query 'Parameter.Value' \
-  --output text
-
-# AgentCore Runtime ARN
-aws ssm get-parameter \
-  --name /practice-speaking-v2/agentcore/runtime-arn \
-  --query 'Parameter.Value' \
-  --output text
+cd 03-serverless-nova-sonic-app/cdk
+cdk deploy
+# Output: ServiceApiEndpointC0AA9658 = https://xxxxx.execute-api.us-east-1.amazonaws.com
 ```
+
+Open that URL in your browser to use the app.
 
 ---
 
 ## Testing
 
-### Test AgentCore Memory
+### Test Knowledge Base
 
 ```bash
-cd cdk-infra
-python test_agent_memory.py
+cd 01-kb-stack
+python test_knowledge_base.py
 ```
 
-### Test Nova Sonic Locally
+### Test Memory Integration
 
 ```bash
-cd test-nova-sonic-local
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python nova_sonic.py --debug
+cd 03-serverless-nova-sonic-app/app
+npm install
+npx tsx test-memory-integration.ts
 ```
 
-### Test Lambda Security
+### Test Complete App
 
-```bash
-cd cdk-infra
-./scripts/security-check.sh
-```
+Open the deployed URL from Stack 03 output (`ServiceApiEndpointC0AA9658`) in your browser, sign up, and start a voice chat.
 
 ---
 
@@ -204,84 +173,76 @@ cd cdk-infra
 
 ### Data Flow
 
-1. **User** speaks via browser microphone
-2. **Frontend** (React) authenticates with **Cognito** and gets AWS credentials
-3. **Frontend** signs request with AWS Signature V4 and calls **Lambda Function URL**
-4. **Lambda** streams audio to **Nova Sonic** (bidirectional S2S)
-5. **Nova Sonic** generates `textOutput` events with user transcript
-6. **Lambda** invokes **AgentCore Runtime** with user message
-7. **AgentCore** queries **Memory** (student progress) and **Knowledge Base** (stories)
-8. **AgentCore** returns agent response text
-9. **Lambda** sends response back to **Nova Sonic** for audio generation
-10. **Nova Sonic** streams audio response back to user
+1. **User** authenticates via **Amazon Cognito**
+2. **Frontend** (Next.js) connects via **API Gateway + Lambda Function URL** (streaming)
+3. **Lambda Service Handler** invokes **AgentCore Runtime**
+4. **AgentCore Runtime** processes requests using:
+   - **Amazon Nova Sonic** - Bidirectional S2S audio streaming
+   - **AgentCore Memory** (Stack 02) - Retrieve/store student progress
+   - **Bedrock Knowledge Base** (Stack 01) - Search stories via tool
+5. **AppSync Events** push real-time updates back to frontend
+6. **DynamoDB** stores session message history
 
-### Memory Architecture
+### Memory System
 
-- **SemanticMemoryStrategy** (LearningProgress): Stories completed, vocabulary, corrections, ratings
-- **UserPreferenceMemoryStrategy** (StudentPreferences): Name, level, goals, preferences
-- **Namespace isolation**: Each user's data stored separately by `actor_id`
-- **Automatic indexing**: ~2 minute delay after first event creation
+The app uses **Bedrock AgentCore Memory** with semantic search to maintain conversation context across sessions.
 
-### Security
+**Memory Strategies:**
 
-- **Cognito User Pool**: Email + strong password authentication
-- **Cognito Identity Pool**: Temporary AWS credentials for frontend
-- **Lambda IAM auth**: Requires AWS Signature V4 on all requests
-- **CORS**: Restricted to specific domains (no wildcards)
-- **Least privilege**: Users can only invoke Lambda, nothing else
+| Strategy | Namespace | Purpose | Storage |
+|----------|-----------|---------|---------|
+| **SemanticMemoryStrategy** | `/facts/{actorId}/` | Learning progress: stories completed, vocabulary learned, corrections given | Automatically indexed for semantic search |
+| **UserPreferenceMemoryStrategy** | `/preferences/{actorId}/` | Student preferences: name, goals, English level, favorite topics | Key-value store |
+
+**Key Features:**
+- Each user's memories stored under their Cognito sub (actor ID)
+- Semantic search finds most relevant memories based on current context
+- ~2 minute indexing delay after first session before memories become searchable
+
+See the main [README.md](../README.md) for detailed memory implementation code examples.
 
 ---
 
 ## Cost Estimate
 
-**Monthly cost for 1,000 users (10 sessions each):**
+**Monthly cost for 100 active users (10 sessions each, 10 min/session):**
 
-| Service | Cost |
-|---------|------|
-| Nova Sonic | ~$40 (10 min sessions) |
-| AgentCore | ~$20 |
-| Lambda | ~$10 |
-| Knowledge Base | ~$8 |
-| Cognito | Free (< 50K MAUs) |
-| DynamoDB | < $1 |
-| **Total** | **~$80/month** |
+| Service | Cost | Pricing Page |
+|---------|------|--------------|
+| [Nova Sonic](https://aws.amazon.com/bedrock/nova/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | ~$40 | Speech-to-speech streaming |
+| [AgentCore Runtime](https://aws.amazon.com/bedrock/agentcore/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | ~$20 | Agent execution |
+| [Lambda](https://aws.amazon.com/lambda/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | ~$10 | Response streaming |
+| [Bedrock Knowledge Bases](https://aws.amazon.com/bedrock/knowledge-bases/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | ~$8 | Story retrieval |
+| [Cognito](https://aws.amazon.com/cognito/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | Free | < 50K MAUs |
+| [DynamoDB](https://aws.amazon.com/dynamodb/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | < $1 | Session storage |
+| **Total** | **~$80/month** | |
 
 ---
 
 ## Troubleshooting
 
-### "ALLOWED_ORIGINS not set"
+### Memory not persisting
 
-**Error during Stack 03 deploy**
+**Cause:** Memory takes ~2 minutes to index after creation
 
-**Solution:**
-```bash
-export ALLOWED_ORIGINS="http://localhost:3000"
-cdk deploy
-```
+**Solution:** Wait 2 minutes after first session, then test again
 
-### "Strategy IDs not found"
+### Knowledge Base returns no results
 
-**Custom Resource fails to fetch Memory strategies**
+**Cause:** Ingestion job still running or KB ID mismatch
 
-**Solution:** Wait 2 minutes after Memory creation, then retry:
-```bash
-sleep 120
-cdk deploy
-```
+**Solution:** Check ingestion status or verify KB ID in SSM matches deployed KB
 
-### "Missing Authentication Token"
+### Stack 03 deployment fails
 
-**Lambda Function URL returns 403**
-
-**Solution:** Frontend must sign requests with AWS Signature V4 (see `03-lambda-websocket-stack/SECURITY.md`)
+**Solution:** See [03-serverless-nova-sonic-app/README.md](./03-serverless-nova-sonic-app/README.md) troubleshooting section
 
 ---
 
 ## References
 
-- [CDK Python Documentation](https://docs.aws.amazon.com/cdk/v2/guide/work-with-cdk-python.html)
-- [Amazon Nova Sonic](https://aws.amazon.com/ai/generative-ai/nova/)
-- [AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html)
-- [Lambda Function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html)
-- [Cognito Identity Pools](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html)
+- [CDK Python Documentation](https://docs.aws.amazon.com/cdk/v2/guide/work-with-cdk-python.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [Amazon Nova Sonic](https://aws.amazon.com/ai/generative-ai/nova/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [Lambda Function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [Cognito Identity Pools](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)

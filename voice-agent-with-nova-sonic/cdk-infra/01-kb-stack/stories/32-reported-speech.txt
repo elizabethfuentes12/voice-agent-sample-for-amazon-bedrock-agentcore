@@ -1,0 +1,65 @@
+Reported Speech (Indirect Speech)
+
+**Direct Speech:** He said, "I'm tired."
+**Reported Speech:** He said (that) he was tired.
+
+**Tense Changes:**
+
+| Direct | Reported |
+|--------|----------|
+| Present Simple | Past Simple |
+| Present Continuous | Past Continuous |
+| Past Simple | Past Perfect |
+| Present Perfect | Past Perfect |
+| Will | Would |
+| Can | Could |
+
+**Time/Place Changes:**
+
+| Direct | Reported |
+|--------|----------|
+| today | that day |
+| yesterday | the day before |
+| tomorrow | the next day |
+| here | there |
+| this | that |
+
+**Questions:**
+
+Direct: "Where do you live?"
+Reported: She asked me where I lived.
+
+Direct: "Do you like pizza?"
+Reported: He asked if/whether I liked pizza.
+
+**Commands:**
+
+Direct: "Close the door."
+Reported: He told me to close the door.
+
+**Examples:**
+
+Direct: "I am studying," she said.
+Reported: She said she was studying.
+
+Direct: "I will call you," he said.
+Reported: He said he would call me.
+
+Direct: "Where are you going?" she asked.
+Reported: She asked where I was going.
+
+**No tense change when:**
+- The statement is still true
+- Using reporting verbs in present (says, tells)
+
+Example: "The Earth is round" → He said the Earth is round.
+
+PRACTICE:
+1. "I'm tired," she said. → She said ___
+2. "Do you like coffee?" he asked. → He asked if ___
+3. "Where is the station?" she asked. → She asked where ___
+
+ANSWERS:
+1. she was tired
+2. I liked coffee
+3. the station was

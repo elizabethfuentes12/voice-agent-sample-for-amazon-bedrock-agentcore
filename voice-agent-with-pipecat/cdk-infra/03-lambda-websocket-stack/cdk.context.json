@@ -1,4 +1,0 @@
-{
-  "ssm:account=222634367169:parameterName=/practice-speaking-v2/agentcore/runtime-arn:region=us-east-1": "arn:aws:bedrock-agentcore:us-east-1:222634367169:runtime/PracticeSpeakingAgent-ct53OkB3WA",
-  "ssm:account=222634367169:parameterName=/practice-speaking-v2/knowledge-base/stories-bucket:region=us-east-1": "practicespeaking-kb-dev-kbstoriesbucketb8797f2d-ehvcyt7gsdzm"
-}
