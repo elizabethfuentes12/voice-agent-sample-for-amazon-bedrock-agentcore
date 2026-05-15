@@ -23,7 +23,17 @@ Personalized English tutor that **remembers your progress** across sessions. Pra
 
 ---
 
+## How It Works
+
+Student flow from authentication to persistent memory:
+
+![Student flow diagram showing authentication, bidirectional audio conversation with AI agent accessing memory database and story catalog, ending with persistent progress storage](./voice-agent-with-nova-sonic/images/flow-diagram.png)
+
+---
+
 ## Architecture
+
+![AWS architecture diagram showing three independent stacks: Stack 01 Knowledge Base with S3 and Bedrock KB, Stack 02 AgentCore Memory, Stack 03 Nova Sonic App with Cognito API Gateway Lambda AgentCore Runtime Nova Sonic AppSync and DynamoDB with color-coded data flows](./voice-agent-with-nova-sonic/images/architecture.gif)
 
 ### Three Independent Stacks
 
