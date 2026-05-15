@@ -273,9 +273,9 @@ voice-agent-with-nova-sonic/
 │           │           └── components/
 │           │               └── voice-chat-client.tsx  # Frontend UI
 │           └── agent.Dockerfile        # Agent runtime container
-├── architecture.drawio                 # Architecture diagram source
 ├── images/
-│   └── architecture.jpg                # Exported architecture diagram
+│   ├── architecture.gif                # Architecture diagram
+│   └── flow-diagram.png                # Student flow diagram
 └── README.md                           # This file
 ```
 
