@@ -1,189 +1,90 @@
-# Voice Agent Samples for Amazon Bedrock AgentCore
+# Practice Speaking with Amazon Nova Sonic
 
-Two implementations of an interactive English conversation practice application powered by Amazon Bedrock AgentCore Runtime and RAG with Bedrock Knowledge Bases.
+Interactive English conversation practice powered by **Amazon Nova Sonic** (speech-to-speech), **Amazon Bedrock AgentCore**, and **RAG** with Bedrock Knowledge Bases.
 
-**Author:** [Camila Hinojosa](https://github.com/camila-hinojosa-anez)  
-**Blog Post:** [Mejora tu English Speaking con Amazon Nova Sonic y RAG](https://dev.to/camila_hinojosa_anez/mejora-tu-english-speaking-con-amazon-nova-sonic-y-rag-3gd1)  
-**Dev.to Profile:** [camila_hinojosa_anez](https://dev.to/camila_hinojosa_anez)
+**Authors:** [Camila Hinojosa](https://www.linkedin.com/in/camila-hinojosa-anez) & [Elizabeth Fuentes](https://www.linkedin.com/in/lizfue/)
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-FF9900?logo=amazon-aws) ![AgentCore](https://img.shields.io/badge/Bedrock-AgentCore-01A88D) ![License](https://img.shields.io/badge/License-MIT--0-green)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white) ![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.x-FF9900?logo=amazon-aws) ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![AgentCore](https://img.shields.io/badge/Bedrock-AgentCore-01A88D) ![License](https://img.shields.io/badge/License-MIT--0-green)
 
 ---
 
-## Projects
+## Overview
 
-This repository contains three implementations:
+Personalized English tutor that **remembers your progress** across sessions. Practice conversations about stories with real-time pronunciation feedback, grammar corrections, and progress tracking.
 
-| Project | Description | Stack | Purpose |
-|---------|-------------|-------|---------|
-| [voice-agent-with-pipecat](./voice-agent-with-pipecat/) | **DEVELOPMENT** - Local testing with **AgentCore** (Memory + KB) using FREE Whisper + Coqui TTS | ![Pipecat](https://img.shields.io/badge/Pipecat-FREE-00D084) ![AgentCore](https://img.shields.io/badge/AgentCore-01A88D) ![Local](https://img.shields.io/badge/Local-Dev-blue) | **Start here** - Test locally first |
-| [voice-agent-with-nova-sonic](./voice-agent-with-nova-sonic/) | **PRODUCTION** - Serverless with **AgentCore** (Memory + KB) using **Nova Sonic** S2S | ![Nova Sonic](https://img.shields.io/badge/Amazon-Nova%20Sonic-01A88D) ![AgentCore](https://img.shields.io/badge/AgentCore-01A88D) ![Lambda](https://img.shields.io/badge/AWS-Lambda-ED7100) ![Production](https://img.shields.io/badge/Production-Ready-green) | Deploy to AWS after testing |
-| [voice-agent-with-pipecat-original](./voice-agent-with-pipecat-original/) | **REFERENCE** - Original Pipecat + Nova Sonic by Camila Hinojosa (no AgentCore) | ![Pipecat](https://img.shields.io/badge/Pipecat-FREE-00D084) ![Nova Sonic](https://img.shields.io/badge/Nova%20Sonic-01A88D) ![Reference](https://img.shields.io/badge/Reference-gray) | Learn Pipecat basics |
-
-### Recommended Workflow
-
-**1. Start with Pipecat (Development)** → `voice-agent-with-pipecat`
-  - ✅ Test AgentCore locally without deploying
-  - ✅ FREE audio processing (Whisper + Coqui TTS)
-  - ✅ Validate agent responses and memory
-  - ✅ Based on [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by [Camila Hinojosa](https://github.com/camila-hinojosa-anez)
-  - ✅ Learn how the audio pipeline works
-
-**2. Deploy to Production** → `voice-agent-with-nova-sonic`
-  - ✅ Serverless Lambda architecture
-  - ✅ Auto-scaling
-  - ✅ Built-in audio processing (Nova Sonic S2S)
-  - ✅ Lower operational overhead
+**Key Features:**
+- ✅ Real-time bidirectional audio streaming (Amazon Nova Sonic S2S)
+- ✅ Persistent student memory (name, vocabulary, corrections, progress)
+- ✅ Story-based conversation practice with RAG (34 English learning stories)
+- ✅ Grammar and pronunciation corrections (one at a time)
+- ✅ Serverless architecture with Next.js frontend
+- ✅ Production-grade security (Cognito authentication)
+- ✅ TypeScript implementation of AgentCore Memory
 
 ---
 
-## Visual Comparison
+## Architecture
 
-```mermaid
-graph TB
-    subgraph Original["Camila's Original (Reference)"]
-        B1[Browser] --> P1[Pipecat]
-        P1 --> N1[Nova Sonic S2S]
-        N1 --> P1
-        P1 --> B1
-    end
-    
-    subgraph Dev["Development Version (Test Locally)"]
-        B2[Browser] --> P2[Pipecat]
-        P2 --> W[Whisper FREE]
-        W --> AC1[AgentCore]
-        AC1 --> M1[Memory]
-        AC1 --> KB1[Knowledge Base]
-        AC1 --> C[Coqui FREE]
-        C --> P2
-        P2 --> B2
-    end
-    
-    subgraph Prod["Production Version (Deploy)"]
-        B3[Browser] --> L[Lambda]
-        L --> N2[Nova Sonic S2S]
-        N2 --> AC2[AgentCore]
-        AC2 --> M2[Memory]
-        AC2 --> KB2[Knowledge Base]
-        AC2 --> N2
-        N2 --> L
-        L --> B3
-    end
-    
-    style Original fill:#f9f9f9
-    style Dev fill:#e3f2fd
-    style Prod fill:#e8f5e9
-    style N1 fill:#FF9900
-    style N2 fill:#FF9900
-    style W fill:#00D084
-    style C fill:#00D084
-    style AC1 fill:#01A88D
-    style AC2 fill:#01A88D
+![Three-stack serverless architecture diagram: Stack 01 Knowledge Base with S3 and Bedrock, Stack 02 AgentCore Memory, Stack 03 Nova Sonic App with Cognito, Lambda, API Gateway, AppSync, and DynamoDB](./voice-agent-with-nova-sonic/images/architecture-simple.png)
+
+### Three Independent Stacks
+
+| Stack | Description | Key Services |
+|-------|-------------|--------------|
+| **[Stack 01: Knowledge Base](./voice-agent-with-nova-sonic/cdk-infra/01-kb-stack/)** | English practice stories with semantic search | S3 + Bedrock Knowledge Base |
+| **[Stack 02: AgentCore Memory](./voice-agent-with-nova-sonic/cdk-infra/02-agentcore-stack/)** | Persistent student progress tracking | Bedrock AgentCore Memory |
+| **[Stack 03: Nova Sonic App](./voice-agent-with-nova-sonic/cdk-infra/03-serverless-nova-sonic-app/)** | Complete serverless voice app | Cognito, Lambda, AgentCore Runtime, AppSync, DynamoDB |
+
+---
+
+## Key Technical Features
+
+### Production-Ready TypeScript AgentCore Memory
+
+Complete implementation with semantic search:
+
+```typescript
+import {
+  BedrockAgentCoreClient,
+  BatchCreateMemoryRecordsCommand,
+  RetrieveMemoryRecordsCommand,
+} from '@aws-sdk/client-bedrock-agentcore';
+
+export class AgentCoreMemoryClient {
+  async retrieveMemory(actorId: string, maxResults: number = 10) {
+    const command = new RetrieveMemoryRecordsCommand({
+      memoryId: process.env.MEMORY_ID,
+      namespace: `/facts/${actorId}/`,
+      searchCriteria: {
+        searchQuery: 'student name learning progress conversation history',
+        topK: maxResults,
+      },
+      maxResults,
+    });
+    return await this.client.send(command);
+  }
+}
 ```
 
-## Architecture Comparison
+See [Stack 03 README](./voice-agent-with-nova-sonic/cdk-infra/03-serverless-nova-sonic-app/README.md#memory-implementation) for complete implementation.
 
-### Voice Agent with Nova Sonic
+### Serverless Architecture
 
-**Best for:** Simple deployments, serverless architecture, AWS-native solution
-
-```mermaid
-graph TB
-    Frontend[Frontend Web App]
-    Lambda[Lambda Function URL<br/>Response Streaming]
-    NovaSonic[Amazon Nova Sonic<br/>S2S Model]
-    AgentCore[AgentCore Runtime<br/>English Tutor Agent]
-    Memory[AgentCore Memory<br/>Student Progress]
-    KB[Knowledge Base<br/>Story Catalog]
-    
-    Frontend -->|Audio Stream| Lambda
-    Lambda -->|Bidirectional Audio| NovaSonic
-    NovaSonic -->|textOutput events<br/>user transcript| AgentCore
-    AgentCore -->|retrieve/store| Memory
-    AgentCore -->|query stories| KB
-    AgentCore -->|agent response text| NovaSonic
-    NovaSonic -->|audio chunks| Lambda
-    Lambda -->|Audio Stream| Frontend
-    
-    style NovaSonic fill:#FF9900
-    style AgentCore fill:#01A88D
-    style Memory fill:#01A88D
-    style KB fill:#01A88D
-```
-
-**Key Features:**
-- ✅ Fully serverless (Lambda Response Streaming)
-- ✅ Single AWS service for S2S (Nova Sonic)
-- ✅ IAM authentication with Cognito
-- ✅ 15-minute conversation timeout
-- ✅ Simple deployment with CDK
-
-### Voice Agent with Pipecat
-
-**Best for:** Cost-optimized operation, modular audio pipeline, better turn-taking
-
-**Based on:** [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by Camila Hinojosa
-
-```mermaid
-graph TB
-    Frontend[Frontend Web App]
-    Daily[Daily.co WebRTC<br/>FREE tier]
-    PipecatBot[Pipecat Bot<br/>Docker Container]
-    Whisper[Whisper STT<br/>FREE self-hosted]
-    AgentCore[AgentCore Runtime<br/>English Tutor Agent]
-    Memory[AgentCore Memory<br/>Student Progress]
-    KB[Knowledge Base<br/>Story Catalog]
-    Coqui[Coqui TTS<br/>FREE opensource]
-    
-    Frontend -->|Audio Stream| Daily
-    Daily -->|WebRTC| PipecatBot
-    PipecatBot -->|Audio| Whisper
-    Whisper -->|Text transcript| AgentCore
-    AgentCore -->|retrieve/store| Memory
-    AgentCore -->|query stories| KB
-    AgentCore -->|Agent response text| Coqui
-    Coqui -->|Audio| PipecatBot
-    PipecatBot -->|WebRTC| Daily
-    Daily -->|Audio Stream| Frontend
-    
-    style Whisper fill:#00D084
-    style Coqui fill:#00D084
-    style Daily fill:#00D084
-    style AgentCore fill:#01A88D
-    style Memory fill:#01A88D
-    style KB fill:#01A88D
-```
-
-**Key Features:**
-- ✅ **Nearly FREE**: Only AgentCore is paid (~$20/month), STT/TTS are free
-- ✅ **Cloud-agnostic**: Pipecat is opensource, works anywhere
-- ✅ **Modular providers**: Swap STT/TTS without changing code
-- ✅ **Daily.co transport**: WebRTC audio with built-in VAD (10K min/month free)
-- ✅ **Better turn-taking**: Purpose-built for voice conversations
-
-**This Implementation (FREE tier optimized):**
-- **STT**: Whisper base.en (self-hosted, FREE)
-- **TTS**: Coqui TTS p335 voice (opensource, FREE)
-- **Transport**: Daily.co (10K min/month FREE tier)
-- **Compute**: ECS Fargate (~$20/month for 1 task)
-
-**Alternative Paid Providers (for lower latency):**
-- **STT**: Deepgram (~$18/month), AssemblyAI, AWS Transcribe, Azure, Google
-- **TTS**: Cartesia (~$20/month), ElevenLabs, PlayHT, Azure
-- **Compute**: Kubernetes, Fly.io, Railway, Docker (any platform)
+- **Lambda Response Streaming** - Real-time audio handling
+- **API Gateway HTTP API** - RESTful endpoints
+- **AppSync Events** - Bidirectional real-time updates
+- **DynamoDB** - Session message history
+- **Cognito** - User authentication
 
 ---
 
 ## Common Features
 
-Both implementations share:
-
-- **AgentCore Runtime** - Serverless agent with Strands framework
-- **AgentCore Memory** - Persistent student progress tracking (name, vocabulary, corrections)
-- **Bedrock Knowledge Base** - Story catalog with RAG
-- **System Prompt** - English tutor with pedagogical rules
-- **Production Security** - IAM authentication, CORS restrictions
-- **AWS CDK Infrastructure** - Infrastructure as code
+- **AgentCore Runtime** - Serverless agent with tool use
+- **AgentCore Memory** - Persistent student progress (semantic search + preferences)
+- **Bedrock Knowledge Base** - 34 English learning stories with RAG
+- **System Prompt** - Pedagogical English tutor (one correction at a time)
+- **AWS CDK Infrastructure** - Infrastructure as code (Python + TypeScript)
 
 ---
 
@@ -205,14 +106,6 @@ Both implementations share:
   npm install -g aws-cdk
   ```
 - **Git** for cloning the repository
-
-### Optional (for local Pipecat testing)
-
-- **Daily.co account** (FREE tier: 10K min/month)
-- **System dependencies** (macOS):
-  ```bash
-  brew install portaudio ffmpeg
-  ```
 
 ### What is AWS CDK?
 
@@ -245,34 +138,7 @@ cdk synth         # Generate CloudFormation template
 
 ## Quick Start
 
-### Step 1: 🧪 Test Locally (Pipecat)
-
-**Start here** - Test without deploying anything:
-
-```bash
-cd voice-agent-with-pipecat
-
-# Configure AWS credentials
-aws configure
-# Or: aws sso login
-
-# Run local test
-python bot.py
-```
-
-**This will:**
-- ✅ Test AgentCore connection
-- ✅ Verify Memory persistence
-- ✅ Validate Knowledge Base access
-- ✅ Show next steps for full audio pipeline
-
-**Based on:** [pipecat-nova-sonic-starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) by [Camila Hinojosa](https://github.com/camila-hinojosa-anez)
-
-**Note:** Requires AWS credentials but uses existing deployed resources (KB, AgentCore, Memory shared with Nova Sonic version)
-
-### Step 2: 🚀 Deploy to Production (Nova Sonic)
-
-After testing locally, deploy the serverless production version:
+### Deploy the Serverless App
 
 ```bash
 cd voice-agent-with-nova-sonic/cdk-infra
@@ -288,76 +154,19 @@ cdk deploy --all
 
 ---
 
-## Cost Considerations
+## Cost Estimate
 
-### Development Version (Pipecat)
-- **FREE** - Whisper and Coqui TTS run locally
-- **AWS costs** - Only when deployed resources are used:
-  - AgentCore Runtime: ~$20/month
-  - Knowledge Base: ~$8/month
-  - **Total:** ~$28/month (if infrastructure is deployed)
+**Monthly cost for 100 active users (10 sessions each, 10 min/session):**
 
-### Production Version (Nova Sonic)
-- **AWS costs:**
-  - AgentCore Runtime: ~$20/month
-  - Knowledge Base: ~$8/month
-  - Nova Sonic S2S: ~$40/month (for 1,000 users, 10 sessions, 10 min each)
-  - Lambda: ~$10/month
-  - **Total:** ~$78/month
-
-**Note:** Costs are estimates for moderate usage. See [AWS Pricing Calculator](https://calculator.aws/) for detailed estimates.
-
----
-
-## When to Use Each
-
-### Use Nova Sonic if you want:
-- ✅ Fastest deployment (serverless, no containers)
-- ✅ Lower operational complexity
-- ✅ AWS-native solution without external dependencies
-- ✅ Pay-per-use pricing model
-- ✅ Adequate turn-taking for most use cases
-
-### Use Pipecat if you want:
-- ✅ **60% lower cost** (~$50/month vs ~$80/month with free STT/TTS)
-- ✅ Better turn-taking and interruption handling
-- ✅ Modular audio pipeline (swap STT/TTS providers)
-- ✅ WebRTC support for browser integration
-- ✅ Production-grade conversation quality
-- ✅ Option to upgrade to paid providers for lower latency
-
----
-
-## Cost Comparison
-
-**Core Components (ALL versions use these):**
-- **[AgentCore Runtime](https://aws.amazon.com/bedrock/pricing/)** (~$20/month) - English tutor agent with Strands framework
-- **[AgentCore Memory](https://aws.amazon.com/bedrock/pricing/)** (Included) - Persistent student progress tracking
-- **[Knowledge Base](https://aws.amazon.com/bedrock/pricing/)** (~$8/month) - Story catalog with RAG
-- **[Cognito](https://aws.amazon.com/cognito/pricing/)** (FREE < 50K users) - Authentication
-
-**Variable Costs (per 1,000 users, 10 sessions each, 10 min/session):**
-
-| Component | Nova Sonic Version | Pipecat FREE | Pipecat Paid |
-|-----------|-------------------|--------------|--------------|
-| **Audio Framework** | [Nova Sonic](https://aws.amazon.com/bedrock/pricing/) | [Pipecat](https://github.com/pipecat-ai/pipecat) ✅ FREE | [Pipecat](https://github.com/pipecat-ai/pipecat) ✅ FREE |
-| **STT** | Nova Sonic S2S: ~$40 | [Whisper](https://github.com/openai/whisper) ✅ FREE | [Deepgram](https://deepgram.com/pricing): ~$18 |
-| **TTS** | Included in Nova Sonic | [Coqui TTS](https://github.com/coqui-ai/TTS) ✅ FREE | [Cartesia](https://cartesia.ai/pricing): ~$20 |
-| **WebRTC** | N/A | [Daily.co](https://www.daily.co/pricing) ✅ FREE | [Daily.co](https://www.daily.co/pricing) ✅ FREE |
-| **Compute** | [Lambda](https://aws.amazon.com/lambda/pricing/): ~$10 | Docker (any platform): varies | Docker (any platform): varies |
-| **Subtotal** | **~$50/month** | **~$0/month** + compute | **~$38/month** + compute |
-| **Total (with core)** | **~$78/month** | **~$28/month** + compute 🎉 | **~$66/month** + compute |
-
-**Key Differences:**
-- **Nova Sonic**: All-in-one S2S service (STT + TTS bundled), AWS Lambda serverless
-- **Pipecat FREE**: Self-hosted Whisper + Coqui TTS (completely FREE for STT/TTS), cloud-agnostic
-- **Pipecat Paid**: Cloud STT/TTS providers for lower latency, modular pipeline, cloud-agnostic
-
-**Compute Notes:**
-- Nova Sonic uses AWS Lambda (serverless, ~$10/month included above)
-- Pipecat can run on any Docker platform: AWS ECS (~$20/month), Fly.io (~$5/month), Railway (~$5/month), or self-hosted (FREE)
-
-*Note: Actual costs vary based on usage patterns, provider selection, and AWS region. Pricing links above for reference.*
+| Service | Cost | Pricing Page |
+|---------|------|--------------|
+| [Nova Sonic](https://aws.amazon.com/bedrock/nova/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | ~$40 | Speech-to-speech streaming |
+| [AgentCore Runtime](https://aws.amazon.com/bedrock/agentcore/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | ~$20 | Agent execution |
+| [Lambda](https://aws.amazon.com/lambda/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | ~$10 | Response streaming |
+| [Bedrock Knowledge Bases](https://aws.amazon.com/bedrock/knowledge-bases/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | ~$8 | Story retrieval |
+| [Cognito](https://aws.amazon.com/cognito/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | Free | < 50K MAUs |
+| [DynamoDB](https://aws.amazon.com/dynamodb/pricing/?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el) | < $1 | Session storage |
+| **Total** | **~$80/month** | |
 
 ---
 
@@ -408,16 +217,6 @@ npm install -g aws-cdk@latest
 pip install --upgrade aws-cdk-lib
 ```
 
-### Port Already in Use (Pipecat local)
-
-**Error:** `Address already in use: 7860`
-
-**Solution:**
-```bash
-# Find and kill the process
-lsof -ti:7860 | xargs kill -9
-```
-
 ---
 
 ## Contributing
@@ -440,19 +239,7 @@ This project is licensed under the MIT-0 License. See the [LICENSE](LICENSE) fil
 
 ## References
 
-### Nova Sonic Version
-- [Amazon Nova Sonic Documentation](https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html)
-- [Lambda Response Streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html)
-
-### Pipecat Version
-- [Pipecat Framework](https://github.com/pipecat-ai/pipecat) - Opensource voice agent framework
-- [Pipecat Documentation](https://docs.pipecat.ai/) - Official docs
-- [Pipecat Nova Sonic Starter](https://github.com/camila-hinojosa-anez/pipecat-nova-sonic-starter) - By Camila Hinojosa (basis for this implementation)
-- [Daily.co](https://www.daily.co/) - WebRTC infrastructure
-- [Deepgram](https://deepgram.com/) - STT provider
-- [Cartesia](https://cartesia.ai/) - Low-latency TTS provider
-
-### Common
-- [AgentCore Memory API](https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_Memory.html)
-- [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html)
-- [Cognito Identity Pools](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html)
+- [Amazon Nova Sonic Documentation](https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [AgentCore Memory API](https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_Memory.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [Lambda Response Streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
