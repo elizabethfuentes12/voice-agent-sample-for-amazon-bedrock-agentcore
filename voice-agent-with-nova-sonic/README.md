@@ -58,13 +58,9 @@ Nova: "Welcome back, Maria! Last time you practiced
 
 ## Architecture
 
-Simple overview of the three-stack architecture:
+Technical implementation using AWS services:
 
-![Three-stack serverless architecture diagram: Stack 01 Knowledge Base with S3 and Bedrock, Stack 02 AgentCore Memory, Stack 03 Nova Sonic App with Cognito, Lambda, API Gateway, AppSync, and DynamoDB](./images/architecture-simple.png)
-
-Detailed AWS architecture:
-
-![AWS architecture diagram showing data flow from user authentication through API Gateway, Lambda with AgentCore Runtime, bidirectional Nova Sonic audio streaming, real-time AppSync Events, persistent Memory and Knowledge Base access](./images/architecture.gif)
+![AWS architecture diagram showing three independent stacks: Stack 01 Knowledge Base with S3 and Bedrock KB, Stack 02 AgentCore Memory, Stack 03 Nova Sonic App with Cognito API Gateway Lambda AgentCore Runtime Nova Sonic AppSync and DynamoDB with color-coded data flows](./images/architecture.gif)
 
 ### Three Independent Stacks
 

@@ -4,7 +4,7 @@ AWS CDK infrastructure for English conversation practice with Amazon Nova Sonic,
 
 ## Architecture
 
-![Architecture](../images/architecture.jpg)
+![AWS architecture diagram showing three independent stacks: Stack 01 Knowledge Base with S3 and Bedrock KB, Stack 02 AgentCore Memory, Stack 03 Nova Sonic App with Cognito API Gateway Lambda AgentCore Runtime Nova Sonic AppSync and DynamoDB with color-coded data flows](../images/architecture.gif)
 
 ---
 
