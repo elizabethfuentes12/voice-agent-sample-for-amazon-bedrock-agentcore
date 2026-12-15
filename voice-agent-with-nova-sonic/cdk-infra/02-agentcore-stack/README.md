@@ -2,7 +2,7 @@
 
 Bedrock AgentCore Memory with 3 strategies for personalized English learning: SemanticMemoryStrategy for learning progress, UserPreferenceMemoryStrategy for student preferences, and SummaryMemoryStrategy for session summaries. Memory is used by the Nova Sonic app (Stack 03) to maintain conversation context across sessions.
 
-![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.279.0-orange) ![Python](https://img.shields.io/badge/Python-3.12+-blue) ![AgentCore](https://img.shields.io/badge/Amazon%20Bedrock-AgentCore-green) ![Strands](https://img.shields.io/badge/Strands-Agent-purple)
+![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.279.0-orange) ![Python](https://img.shields.io/badge/Python-3.12+-blue) ![AgentCore](https://img.shields.io/badge/Amazon%20Bedrock-AgentCore-green)
 
 ---
 
@@ -30,7 +30,7 @@ Perfect for maintaining conversation context across sessions in voice-based lear
 | **Deployment Time** | ~2 minutes |
 | **Memory Expiry** | Short-term events: 3 days. Long-term records: never expire |
 | **Indexing Delay** | ~2 minutes after first save |
-| **Cost** | < $1/month (memory only) |
+| **Cost** | See [AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/) (the summary strategy adds extraction per session) |
 
 **Memory Capabilities:**
 ```
@@ -74,7 +74,7 @@ cdk deploy
 
 **Output:** Memory ID saved to SSM Parameter Store (`/practice-speaking-v3/agentcore/memory-id`). The stack outputs are `MemoryId`, `MemoryArn`, `StackRegion` and `SummaryNamespace`.
 
-**Already deployed an earlier version?** Run `cdk deploy` again. CloudFormation adds the summary strategy and removes the execution role without replacing the memory, so existing records stay.
+**Already deployed an earlier version?** Run `cdk deploy` again. CloudFormation adds the summary strategy in place; existing records stay.
 
 ### Test the Memory
 
@@ -202,8 +202,6 @@ The agent is a **kind, encouraging American English teacher** with these core pr
 3. Discuss story with open-ended questions
 4. Practice speaking skills (pronunciation, grammar, fluency)
 5. End with rating (1-5 stars) and save progress to memory
-
----
 
 ---
 
