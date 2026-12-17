@@ -1,24 +1,22 @@
 # Stack 02 - AgentCore Memory
 
-Bedrock AgentCore Memory with 2 strategies for personalized English learning: SemanticMemoryStrategy for learning progress and UserPreferenceMemoryStrategy for student preferences. Memory is used by the Nova Sonic app (Stack 03) to maintain conversation context across sessions.
+Bedrock AgentCore Memory with 3 strategies for personalized English learning: SemanticMemoryStrategy for learning progress, UserPreferenceMemoryStrategy for student preferences, and SummaryMemoryStrategy for session summaries. Memory is used by the Nova Sonic app (Stack 03) to maintain conversation context across sessions.
 
-![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.253.1-orange) ![Python](https://img.shields.io/badge/Python-3.11-blue) ![AgentCore](https://img.shields.io/badge/Amazon%20Bedrock-AgentCore-green) ![Strands](https://img.shields.io/badge/Strands-Agent-purple)
+![AWS CDK](https://img.shields.io/badge/AWS%20CDK-2.279.0-orange) ![Python](https://img.shields.io/badge/Python-3.12+-blue) ![AgentCore](https://img.shields.io/badge/Amazon%20Bedrock-AgentCore-green)
 
 ---
 
-## Architecture
-
-![Architecture](./imgs/architecture.png)
-
 ## What This Stack Does
 
-Deploys AgentCore Memory with two strategies for persistent student data:
+Deploys AgentCore Memory with three strategies for persistent student data:
 
-- **AgentCore Memory** with 2 strategies (semantic + user preference)
+- **AgentCore Memory** with 3 built-in strategies (semantic + user preference + summary)
 - **SemanticMemoryStrategy** - Stores learning progress, stories completed, vocabulary, corrections
 - **UserPreferenceMemoryStrategy** - Stores student name, level, goals, preferences
+- **SummaryMemoryStrategy** - Summarizes every practice session, including one **full session summary** per session (new in November 2026)
+- **No IAM role** - Built-in strategies run on models that AgentCore manages, so the memory needs no execution role
 - **Namespace isolation** - Each student's data stored separately by Cognito sub
-- **SSM parameters** exported for Stack 03 to consume
+- **SSM parameter** exported for Stack 03 to consume
 
 Perfect for maintaining conversation context across sessions in voice-based learning applications.
 
@@ -28,11 +26,11 @@ Perfect for maintaining conversation context across sessions in voice-based lear
 
 | Metric | Value |
 |--------|-------|
-| **Memory Strategies** | 2 (LearningProgress + StudentPreferences) |
+| **Memory Strategies** | 3 (LearningProgress + StudentPreferences + SessionSummaries) |
 | **Deployment Time** | ~2 minutes |
-| **Memory Expiry** | Never (persists indefinitely) |
+| **Memory Expiry** | Short-term events: 3 days. Long-term records: never expire |
 | **Indexing Delay** | ~2 minutes after first save |
-| **Cost** | < $1/month (memory only) |
+| **Cost** | See [AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/) (the summary strategy adds extraction per session) |
 
 **Memory Capabilities:**
 ```
@@ -47,6 +45,10 @@ StudentPreferences (user preference):
 → Learning goals (TOEFL, Cambridge, conversation)
 → English level (beginner, intermediate, advanced)
 → Favorite story genres
+
+SessionSummaries (summary):
+→ Summary chunks of each practice session
+→ One full session summary: where the student left off
 ```
 
 ---
@@ -70,7 +72,9 @@ pip install -r requirements.txt
 cdk deploy
 ```
 
-**Output:** Memory ID saved to SSM Parameter Store (`/practice-speaking-v2/agentcore/memory-id`)
+**Output:** Memory ID saved to SSM Parameter Store (`/practice-speaking-v3/agentcore/memory-id`). The stack outputs are `MemoryId`, `MemoryArn`, `StackRegion` and `SummaryNamespace`.
+
+**Already deployed an earlier version?** Run `cdk deploy` again. CloudFormation adds the summary strategy in place; existing records stay.
 
 ### Test the Memory
 
@@ -97,16 +101,11 @@ npx tsx test-memory-integration.ts
 | File/Directory | Purpose |
 |----------------|---------|
 | `app.py` | CDK entry point, creates AgentCore stack |
-| `requirements.txt` | Python dependencies (aws-cdk-lib==2.253.1) |
+| `requirements.txt` | Python dependencies (aws-cdk-lib==2.279.0) |
+| `agentcore_stack.py` | Stack definition and outputs |
+| `agentcore_constructs/agentcore_memory.py` | Memory construct with 3 strategies and the SSM parameter |
+| `cdk.json` | CDK app configuration |
 | `README.md` | This file |
-| `../stacks/agentcore_stack.py` | Stack definition (wires constructs) |
-| `../agentcore/agentcore_memory.py` | Memory construct with 2 strategies |
-| `../agentcore/agentcore_role.py` | IAM role with Memory, KB, Bedrock permissions |
-| `../agentcore/agentcore_deployment.py` | Runtime construct with code packaging |
-| `../agentcore/agent_code/practice_speaking_agent.py` | Strands agent with system prompt |
-| `../agentcore/agent_code/search_knowledge_base.py` | KB retrieval tool |
-| `../agentcore/scripts/create_deployment_package.sh` | Build script for agent code |
-| `../databases/databases.py` | DynamoDB sessions table construct |
 
 ---
 
@@ -116,35 +115,11 @@ npx tsx test-memory-integration.ts
 
 The stack automatically executes these steps on `cdk deploy`:
 
-1. **Read KB ID from SSM** (exported by Stack 01)
-   - Parameter: `/practice-speaking-v2/knowledge-base/kb-id`
-   - Fails fast if Stack 01 not deployed
-2. **Create DynamoDB Sessions Table**
-   - Partition key: `connection_id` (WebSocket connection tracking)
-   - TTL enabled for automatic cleanup
-3. **Create AgentCore Memory**
-   - Memory execution role (for Bedrock model invocation)
-   - 2 strategies: `LearningProgress` (semantic) + `StudentPreferences` (user preference)
-   - 3-day event expiry
-   - Export Memory ID to SSM: `/practice-speaking-v2/agentcore/memory-id`
-4. **Create IAM Role for Runtime**
-   - CloudWatch Logs write access
-   - Memory read/write access (using Memory ARN)
-   - Knowledge Base retrieve access (using KB ARN from SSM)
-   - Bedrock model invocation (Claude Sonnet 4)
-5. **Build Agent Code Package**
-   - Run `create_deployment_package.sh` to bundle:
-     - `practice_speaking_agent.py` (Strands agent + system prompt)
-     - `search_knowledge_base.py` (KB retrieval tool)
-     - Dependencies: `bedrock-agentcore==1.9.0`, `strands-agents`
-   - Upload to S3 as CDK asset
-6. **Create AgentCore Runtime**
-   - Entry point: `practice_speaking_agent.py`
-   - Runtime: Python 3.11
-   - Network: Public
-   - Lifecycle: 15 min idle timeout, 8 hour max lifetime
-   - Environment variables: Memory ID, KB ID, strategy IDs (placeholders)
-   - Export Runtime ARN to SSM: `/practice-speaking-v2/agentcore/runtime-arn`
+1. **Create AgentCore Memory** (`PracticeSpeakingMemoryV3`)
+   - 3 strategies: `LearningProgressV3` (semantic), `StudentPreferencesV3` (user preference), `SessionSummariesV3` (summary)
+   - 3-day event expiry for short-term memory
+   - No execution role (built-in strategies only)
+2. **Export Memory ID to SSM**: `/practice-speaking-v3/agentcore/memory-id`
 
 ### Memory Strategies Explained
 
@@ -169,6 +144,33 @@ The stack automatically executes these steps on `cdk deploy`:
   - Conversation style preferences ("Prefers slower speech with more examples")
 - **Retrieved by**: Actor ID (persists across all sessions)
 - **Example**: Student returns after 1 week → Agent says "Welcome back, Maria!"
+
+**SessionSummaries (Summary Memory):**
+- **Purpose**: Remember where each practice session ended
+- **Namespace**: `/summaries/{actorId}/{sessionId}/` (the session ID is required, because summaries are kept per session)
+- **Stores**:
+  - Summary chunks with the detail of the conversation
+  - One **full session summary** record (`memoryRecordType` = `FULL_SESSION`) with the overall picture, updated as new events arrive
+- **Retrieved by**: Actor ID + session ID. Filter on the `x-amz-agentcore-memory-recordType` metadata key to get only the full session summary
+- **Example** (when the agent reads the summary at session start): Student returns the next day → Agent says "Last time you stopped at paragraph 3 of 'The Gift of the Magi'"
+
+The strategies extract long-term records from the short-term events the app writes with `CreateEvent`. Records written directly with `BatchCreateMemoryRecords` skip the strategies.
+
+### How do I read a full session summary?
+
+```bash
+MEMORY_ID=$(aws ssm get-parameter --name /practice-speaking-v3/agentcore/memory-id --query 'Parameter.Value' --output text)
+ACTOR_ID="<cognito-sub>"
+SESSION_ID="<session-id>"
+
+aws bedrock-agentcore list-memory-records \
+  --memory-id $MEMORY_ID \
+  --namespace "/summaries/$ACTOR_ID/$SESSION_ID/" \
+  --metadata-filters '[{"left":{"metadataKey":"x-amz-agentcore-memory-recordType"},"operator":"EQUALS_TO","right":{"metadataValue":{"stringValue":"FULL_SESSION"}}}]' \
+  --region us-east-1
+```
+
+To read records you need `bedrock-agentcore:ListMemoryRecords`, `bedrock-agentcore:RetrieveMemoryRecords` or `bedrock-agentcore:GetMemoryRecord` on the memory ARN.
 
 ### Agent System Prompt Philosophy
 
@@ -208,65 +210,37 @@ The agent is a **kind, encouraging American English teacher** with these core pr
 ### Stack Resources
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│               02-agentcore-stack (CDK)                      │
-├─────────────────────────────────────────────────────────────┤
-│                                                              │
-│  ┌──────────────┐         ┌────────────────────────┐       │
-│  │  DynamoDB    │         │  AgentCore Memory      │       │
-│  │  Sessions    │         │  • LearningProgress    │       │
-│  │  Table       │         │  • StudentPreferences  │       │
-│  └──────────────┘         └────────────────────────┘       │
-│                                     │                        │
-│                                     │                        │
-│  ┌──────────────┐                  ▼                        │
-│  │  IAM Role    │         ┌────────────────────────┐       │
-│  │  • Memory    │────────▶│  AgentCore Runtime     │       │
-│  │  • KB        │         │  • Strands Agent       │       │
-│  │  • Bedrock   │         │  • System Prompt       │       │
-│  └──────────────┘         │  • KB Tool             │       │
-│                            └────────────────────────┘       │
-│                                     │                        │
-│                                     ▼                        │
-│                            ┌────────────────────────┐       │
-│                            │  Knowledge Base        │       │
-│                            │  (from Stack 01)       │       │
-│                            │  via SSM: kb-id        │       │
-│                            └────────────────────────┐       │
-│                                                              │
-│  SSM Parameters:                                            │
-│  • /practice-speaking-v2/agentcore/memory-id               │
-│  • /practice-speaking-v2/agentcore/runtime-arn             │
-│  • /practice-speaking-v2/knowledge-base/kb-id (read-only) │
-│                                                              │
-└─────────────────────────────────────────────────────────────┘
+02-agentcore-stack (CDK)
+├─ AgentCore Memory: PracticeSpeakingMemoryV3
+│   ├─ LearningProgressV3    (semantic)         /facts/{actorId}/
+│   ├─ StudentPreferencesV3  (user preference)  /preferences/{actorId}/
+│   └─ SessionSummariesV3    (summary)          /summaries/{actorId}/{sessionId}/
+└─ SSM Parameter: /practice-speaking-v3/agentcore/memory-id
 ```
 
 ### Cross-Stack Dependencies
 
-Stack 02 reads from Stack 01 via SSM Parameter Store:
+Stack 02 does not read anything from Stack 01. Stack 03 reads the memory ID:
 
 ```
-Stack 01 (Knowledge Base)
+Stack 02 (AgentCore Memory)
 │
-├─ Creates: /practice-speaking-v2/knowledge-base/kb-id
+├─ Creates: /practice-speaking-v3/agentcore/memory-id
 │
 ▼
-Stack 02 (AgentCore) - Reads KB ID at CDK synth time
-│
-├─ Uses KB ID in: IAM role permissions, Runtime environment
-└─ Creates: /practice-speaking-v2/agentcore/memory-id
-           /practice-speaking-v2/agentcore/runtime-arn
+Stack 03 (Nova Sonic App) - MEMORY_ID environment variable
 ```
 
 ---
 
 ## References
 
-- [Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock/latest/userguide/agentcore.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
-- [AgentCore Memory](https://docs.aws.amazon.com/bedrock/latest/userguide/agentcore-memory.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
-- [Strands Agents](https://github.com/Strands-AI/strands?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
-- [Claude Sonnet 4](https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [Built-in memory strategies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/built-in-strategies.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [Summary strategy and full session summaries](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/summary-strategy.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [What's New: AgentCore Memory full session summaries](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-bedrock-agentcore-memory-full-session-summaries?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
+- [AWS::BedrockAgentCore::Memory (CloudFormation)](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-memory.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
 - [AWS CDK Python](https://docs.aws.amazon.com/cdk/v2/guide/work-with-cdk-python.html?trk=87c4c426-cddf-4799-a299-273337552ad8&sc_channel=el)
 
 ---
@@ -275,141 +249,58 @@ Stack 02 (AgentCore) - Reads KB ID at CDK synth time
 
 | Symptom | Cause | Resolution |
 |---------|-------|------------|
-| **Agent returns 500 error** | Missing CloudWatch Logs permissions or wrong log group pattern | Verify IAM policy uses `/aws/bedrock-agentcore/*` (hyphen, not slash). Check logs are being created. |
-| **AccessDeniedException: inference-profile** | IAM missing inference profile permissions | Add `arn:aws:bedrock:*:{account}:inference-profile/*` to IAM policy |
-| **AccessDeniedException: multi-region models** | IAM restricted to specific region | Use wildcard region: `arn:aws:bedrock:*::foundation-model/anthropic.claude-*` |
 | **Agent doesn't remember returning users** | Memory indexing takes ~2 minutes | Wait 2 minutes after first session before testing memory retrieval |
-| **Retrieved 0 memories from namespace** | Strategy IDs not set or incorrect | Export `FACTS_STRATEGY_ID` and `PREFERENCES_STRATEGY_ID` env vars, then redeploy |
-| **strands-agents module not found in package** | Deployment package missing ARM64 build | Rebuild with `uv pip install --python-platform aarch64-manylinux2014` |
-| `Could not read KB ID from SSM` during `cdk synth` | Stack 01 not deployed yet | Deploy Knowledge Base stack first: `cd 01-kb-stack && cdk deploy` |
 | Memory not persisting across sessions | `actor_id` not passed or differs between sessions | Verify same `actor_id` (e.g., Cognito sub) used across sessions |
-| Knowledge Base search returns no results | KB ID mismatch or IAM permissions | Verify KB ID in SSM matches deployed KB. Check IAM has `bedrock:Retrieve` permission |
-| Agent code changes not reflected | Package not rebuilt | Rebuild: `cd ../agentcore/scripts && bash create_deployment_package.sh ../agent_code`, then `cdk deploy` |
-| Runtime times out on invocation | Network connectivity or timeout settings | Check CloudWatch Logs. Verify PUBLIC mode. Default: 15 min idle / 8 hour max |
+| No session summary records | Events not written with `CreateEvent`, or wrong namespace | Write conversation turns with `CreateEvent` (same actor ID and session ID) and list `/summaries/<actorId>/<sessionId>/` |
 
 ---
 
 ## FAQ
 
-### How do I update the system prompt?
-
-Edit `../agentcore/agent_code/practice_speaking_agent.py` and modify the `SYSTEM_PROMPT` variable. Then:
-
-```bash
-cd ../agentcore/scripts
-bash create_deployment_package.sh ../agent_code
-cd ../../02-agentcore-stack
-cdk deploy
-```
-
-### How do I add more tools to the agent?
-
-Create a new tool file in `../agentcore/agent_code/`:
-
-```python
-# my_new_tool.py
-from strands import tool
-
-@tool
-def my_new_tool(param: str) -> str:
-    """Tool description."""
-    return "result"
-```
-
-Import and add to agent in `practice_speaking_agent.py`:
-
-```python
-from my_new_tool import my_new_tool
-
-_agent = Agent(
-    model=BedrockModel(model_id=MODEL_ID),
-    system_prompt=SYSTEM_PROMPT,
-    tools=[search_knowledge_base, my_new_tool],  # Add here
-    session_manager=session_manager,
-)
-```
-
-Rebuild and redeploy as described above.
-
-### How do I invoke the agent from my application?
-
-Use the Bedrock AgentCore Runtime API:
-
-```python
-import boto3
-
-bedrock = boto3.client('bedrock-agent-runtime', region_name='us-east-1')
-
-runtime_arn = 'arn:aws:bedrock:...'  # Get from SSM
-
-response = bedrock.invoke_agent_core_runtime(
-    agentRuntimeArn=runtime_arn,
-    runtimeSessionId='unique-session-id',
-    actorId='cognito-sub-12345',  # User identifier from Cognito
-    inputText='Hello, I want to practice English',
-)
-
-# Stream response
-for event in response['completion']:
-    if 'chunk' in event:
-        print(event['chunk']['bytes'].decode('utf-8'))
-```
-
 ### How do I reset memory for a specific user?
 
 ```bash
-MEMORY_ID=$(aws ssm get-parameter --name /practice-speaking-v2/agentcore/memory-id --query 'Parameter.Value' --output text)
-ACTOR_ID="cognito-sub-12345"
+MEMORY_ID=$(aws ssm get-parameter --name /practice-speaking-v3/agentcore/memory-id --query 'Parameter.Value' --output text)
+ACTOR_ID="<cognito-sub>"
 
 # List memory records
-aws bedrock-agent-runtime list-memory-records \
+aws bedrock-agentcore list-memory-records \
   --memory-id $MEMORY_ID \
-  --actor-id $ACTOR_ID \
+  --namespace "/facts/$ACTOR_ID/" \
   --region us-east-1
 
 # Delete specific record
-aws bedrock-agent-runtime delete-memory-record \
+aws bedrock-agentcore delete-memory-record \
   --memory-id $MEMORY_ID \
   --memory-record-id <RECORD_ID> \
   --region us-east-1
 ```
 
+Repeat with `/preferences/$ACTOR_ID/` and `/summaries/$ACTOR_ID/<session-id>/`.
+
 ### What happens if I destroy the stack?
 
 All resources are configured with `RemovalPolicy.DESTROY`:
-- AgentCore Runtime deleted
 - AgentCore Memory deleted (all user data lost)
-- DynamoDB table deleted
-- IAM roles deleted
-- SSM parameters deleted
+- SSM parameter deleted
 
 The stack cleans up completely with `cdk destroy`.
 
 **Note**: Memory data is NOT backed up. If you want to preserve user progress, export memory records before destroying:
 
 ```bash
-aws bedrock-agent-runtime list-memory-records --memory-id $MEMORY_ID > backup.json
+aws bedrock-agentcore list-memory-records --memory-id $MEMORY_ID --namespace "/facts/$ACTOR_ID/" > backup.json
 ```
 
-### Can I use a different model instead of Claude Sonnet 4?
+### Where are the agent, system prompt and tools?
 
-Yes, edit `../agentcore/agentcore_deployment.py` and change the `MODEL_ID` environment variable:
-
-```python
-env_vars = {
-    "MODEL_ID": "us.anthropic.claude-haiku-4-20250514-v1:0",  # Haiku for lower cost
-    # or
-    "MODEL_ID": "us.anthropic.claude-opus-4-20250514-v1:0",  # Opus for highest quality
-}
-```
-
-Then redeploy. Update IAM role permissions in `../agentcore/agentcore_role.py` if using non-Anthropic models.
+In Stack 03. See [03-serverless-nova-sonic-app](../03-serverless-nova-sonic-app/README.md).
 
 ---
 
 ## Contributing
 
-Contributions are welcome! See [CONTRIBUTING](../../CONTRIBUTING.md) for more information.
+Contributions are welcome! See [CONTRIBUTING](../../../CONTRIBUTING.md) for more information.
 
 ---
 
@@ -421,4 +312,4 @@ If you discover a potential security issue in this project, notify AWS/Amazon Se
 
 ## License
 
-This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file for details.
+This library is licensed under the MIT-0 License. See the [LICENSE](../../../LICENSE) file for details.

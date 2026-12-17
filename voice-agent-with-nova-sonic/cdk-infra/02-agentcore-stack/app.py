@@ -2,7 +2,6 @@
 """
 AgentCore Stack - CDK App
 Deploy this SECOND, after Knowledge Base stack is deployed.
-Reads KB ID from SSM Parameter Store.
 """
 import os
 import aws_cdk as cdk
@@ -21,7 +20,7 @@ AgentCoreStack(
     app,
     f"PracticeSpeakingV3-AgentCore-{stage}",
     env=cdk.Environment(account=account, region=region),
-    description=f"Practice Speaking V3 - AgentCore Memory and Runtime ({stage})",
+    description=f"Practice Speaking V3 - AgentCore Memory ({stage})",
 )
 
 app.synth()
