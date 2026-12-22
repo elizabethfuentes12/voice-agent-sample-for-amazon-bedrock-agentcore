@@ -1,11 +1,11 @@
-FROM public.ecr.aws/lambda/nodejs:22 AS builder
+FROM public.ecr.aws/lambda/nodejs:26 AS builder
 WORKDIR /build
 COPY package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY ./ ./
 RUN npx esbuild src/agent/agent-core.ts --bundle --outdir=dist --platform=node --charset=utf8
 
-FROM public.ecr.aws/lambda/nodejs:22 AS runner
+FROM public.ecr.aws/lambda/nodejs:26 AS runner
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 ENV UV_INSTALL_DIR=/tmp/uv
